@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>bookit · pick what to build</title>
+<style>
+@font-face { font-family: IS; src: url('file:///Users/zaini/Developer/zedstreet/site/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; }
+:root {
+  --ground: #f2f4f1; --app: #fcfdfb; --side: #e9ede8; --ink: #121a15; --soft: #5f6a63; --faint: #a4aea7; --line: #dfe5df;
+  --accent: #165c3f; --tint: #dce9e0; --accent-ink: #fff;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--ground); color: var(--ink); font: 15px/1.55 IS, "Instrument Sans", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; letter-spacing: -0.02em; }
+.brand canvas { image-rendering: pixelated; }
+nav.toc { display: flex; gap: 22px; font-size: 14px; color: var(--soft); }
+nav.toc a { text-decoration: none; } nav.toc a:hover { color: var(--ink); }
+h1 { font-size: 56px; line-height: 1; letter-spacing: -0.045em; font-weight: 500; max-width: 15ch; }
+h2 { font-size: 32px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 500; }
+h3 { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+.lead { font-size: 18px; color: var(--soft); max-width: 62ch; margin-top: 18px; }
+.label { font-size: 13px; color: var(--soft); }
+section { padding: 64px 0 8px; }
+section > .wrap > header { display: grid; gap: 8px; margin-bottom: 26px; }
+section > .wrap > header p { color: var(--soft); max-width: 70ch; }
+.hairline { border-top: 1px solid var(--line); }
+
+/* preview */
+.preview { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.stage { background: var(--side); border: 1px solid var(--line); border-radius: 18px; padding: 28px; min-height: 560px; display: grid; place-items: center; transition: background .3s; }
+.stage.dark { background: #07120d; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--line); background: var(--app); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--soft); }
+.tab[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.side-controls { position: sticky; top: 16px; display: grid; gap: 18px; }
+.ctl { display: grid; gap: 8px; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw { width: 34px; height: 34px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.sw[aria-pressed="true"] { border-color: var(--ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* mock booking UI */
+.mock { --a: var(--accent); --t: var(--tint); font-size: 13px; color: #121a15; }
+.mock.dark { color: #e6eee9; }
+.card { background: #fcfdfb; border: 1px solid #dfe5df; border-radius: 14px; box-shadow: 0 24px 60px -34px rgba(18,26,21,.35); overflow: hidden; }
+.mock.dark .card { background: #0d1a14; border-color: #1d2e25; }
+.desk { width: 760px; max-width: 100%; display: grid; grid-template-columns: 220px 1fr 180px; }
+.desk.cols { grid-template-columns: 200px 1fr; }
+.pane { padding: 20px; }
+.pane + .pane { border-left: 1px solid #dfe5df; }
+.mock.dark .pane + .pane { border-color: #1d2e25; }
+.who { display: flex; align-items: center; gap: 8px; color: #5f6a63; font-size: 12px; }
+.mock.dark .who, .mock.dark .muted { color: #8fa197; }
+.ttl { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; margin-top: 10px; }
+.meta { display: grid; gap: 6px; margin-top: 12px; color: #5f6a63; font-size: 12px; }
+.mock.dark .meta { color: #8fa197; }
+.muted { color: #5f6a63; }
+.month h4 { font-weight: 500; font-size: 14px; display: flex; justify-content: space-between; }
+.grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; text-align: center; }
+.grid7 .dow { font-size: 10px; color: #a4aea7; letter-spacing: .04em; padding-bottom: 2px; }
+.day { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; font-size: 12px; color: #a4aea7; }
+.day.open { background: var(--t); color: #121a15; font-weight: 500; cursor: pointer; }
+.mock.dark .day.open { background: color-mix(in srgb, var(--a) 35%, #0d1a14); color: #e6eee9; }
+.day.sel { background: var(--a); color: #fff; }
+.times { display: grid; gap: 6px; margin-top: 10px; }
+.time { border: 1px solid #dfe5df; border-radius: 8px; padding: 7px 0; text-align: center; font-variant-numeric: tabular-nums; cursor: pointer; }
+.mock.dark .time { border-color: #23362c; }
+.time:hover { border-color: var(--a); }
+.time.sel { border-color: var(--a); color: var(--a); font-weight: 500; }
+.mock.dark .time.sel { color: #e6eee9; background: color-mix(in srgb, var(--a) 40%, transparent); }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.split .go { background: var(--a); color: #fff; border-radius: 8px; display: grid; place-items: center; font-weight: 500; }
+.btn { background: var(--a); color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 500; }
+.btn.ghost { background: transparent; color: inherit; border: 1px solid #dfe5df; }
+.colgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.colgrid .dh { font-size: 12px; text-align: center; color: #5f6a63; } .colgrid .dh b { display: block; font-size: 16px; color: inherit; font-weight: 500; }
+.phone { width: 300px; border-radius: 34px; padding: 10px; background: #111; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
+.phone .screen { border-radius: 26px; overflow: hidden; background: #fcfdfb; height: 600px; overflow-y: auto; padding: 18px 16px; scrollbar-width: none; }
+.mock.dark .phone .screen { background: #0d1a14; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 14px; text-align: center; }
+.week .wd { border-radius: 10px; padding: 6px 0; font-size: 11px; color: #a4aea7; }
+.week .wd b { display: block; font-size: 15px; font-weight: 500; }
+.week .wd.open { background: var(--t); color: #121a15; }
+.mock.dark .week .wd.open { background: color-mix(in srgb, var(--a) 35%, #0d1a14); color: #e6eee9; }
+.week .wd.sel { background: var(--a); color: #fff; }
+.grp { margin-top: 14px; font-size: 11px; color: #5f6a63; letter-spacing: .03em; }
+.tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.links { width: 560px; max-width: 100%; }
+.links .row { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-top: 1px solid #dfe5df; }
+.mock.dark .links .row { border-color: #1d2e25; }
+.links .row:hover { background: color-mix(in srgb, var(--a) 6%, transparent); }
+.done { width: 460px; padding: 34px; text-align: center; }
+.done .tick { width: 44px; height: 44px; border-radius: 999px; background: var(--t); color: var(--a); display: grid; place-items: center; margin: 0 auto; font-size: 20px; }
+.admin { width: 760px; max-width: 100%; }
+.admin table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.admin th { text-align: left; font-weight: 500; color: #5f6a63; padding: 10px 16px; border-bottom: 1px solid #dfe5df; }
+.admin td { padding: 11px 16px; border-bottom: 1px solid #edf1ed; }
+.mock.dark .admin th, .mock.dark .admin td { border-color: #1d2e25; color: inherit; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 11px; background: var(--t); color: var(--a); }
+.mock.dark .pill { color: #e6eee9; background: color-mix(in srgb, var(--a) 40%, transparent); }
+
+/* references */
+.refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+.ref { background: var(--app); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.ref img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; display: block; border-bottom: 1px solid var(--line); cursor: zoom-in; background: var(--side); }
+.ref .body { padding: 16px; display: grid; gap: 8px; flex: 1; }
+.ref p { color: var(--soft); font-size: 14px; }
+.take { font-size: 13px; } .take b { font-weight: 500; }
+.lightbox { position: fixed; inset: 0; background: rgba(7,18,13,.85); display: none; place-items: center; padding: 30px; z-index: 50; cursor: zoom-out; }
+.lightbox.on { display: grid; } .lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+
+/* choices */
+.qs { display: grid; gap: 14px; }
+.q { background: var(--app); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+.q .qh p { color: var(--soft); font-size: 13px; margin-top: 4px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.opt { position: relative; display: block; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 10px 36px; cursor: pointer; background: #fff; }
+.opt:hover { border-color: var(--faint); }
+.opt input { position: absolute; left: 12px; top: 13px; accent-color: var(--ink); }
+.opt:has(input:checked) { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.opt .t { font-weight: 500; font-size: 14px; }
+.opt .d { color: var(--soft); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
+.rec { font-size: 10.5px; color: #165c3f; background: #dce9e0; border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; font-weight: 500; }
+textarea, input[type=text] { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+textarea { min-height: 110px; resize: vertical; }
+
+/* bottom bar */
+.bar { position: sticky; bottom: 0; z-index: 20; background: rgba(242,244,241,.88); backdrop-filter: blur(10px); border-top: 1px solid var(--line); margin-top: 60px; }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 12px; padding-bottom: 12px; }
+.bar .count { font-size: 14px; color: var(--soft); }
+.bar .actions { display: flex; gap: 8px; }
+.cta { background: var(--ink); color: #fff; border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 500; cursor: pointer; }
+.cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+pre.out { white-space: pre-wrap; background: var(--app); border: 1px solid var(--line); border-radius: 14px; padding: 18px; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 420px; overflow: auto; }
+.toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 60; }
+.toast.on { opacity: 1; }
+@media (max-width: 900px) { .preview { grid-template-columns: 1fr; } .q { grid-template-columns: 1fr; } h1 { font-size: 40px; } nav.toc { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><canvas id="logo" width="24" height="24" style="width:24px;height:24px"></canvas>bookit</div>
+    <nav class="toc"><a href="#preview">Preview</a><a href="#refs">References</a><a href="#decide">Decisions</a><a href="#features">Features</a><a href="#export">Send to Claude</a></nav>
+  </header>
+
+  <div style="padding:40px 0 10px">
+    <div class="label">Pick what to build</div>
+    <h1 style="margin-top:10px">A booking page you configure in code.</h1>
+    <p class="lead">bookit is a tiny app: your agent sets the calendar provider, booking links, hours and copy in one config file, and you deploy it. Guests pick a time; the event lands in your calendar with a Meet or Teams link; a password-protected admin page lists the bookings. Pick everything below, then press <b>Copy choices</b> at the bottom and paste it back to Claude.</p>
+  </div>
+</div>
+
+<!-- PREVIEW -->
+<section id="preview"><div class="wrap">
+  <header><div class="label">1 · Live preview</div><h2>See it with your picks</h2><p>The choices on the right (and in Decisions below) change this mock. It's a sketch of bookit, not a finished design.</p></header>
+  <div class="preview">
+    <div>
+      <div class="tabs" id="screens" style="margin-bottom:12px"></div>
+      <div class="stage" id="stage"><div class="mock" id="mock"></div></div>
+    </div>
+    <aside class="side-controls">
+      <div class="ctl"><div class="label">Accent colour</div><div class="swatches" id="swatches"></div><div class="label" id="accentName"></div></div>
+      <div class="ctl"><div class="label">Mark</div><div class="seg" id="marks"></div><div style="display:flex;gap:14px;align-items:center;margin-top:4px"><canvas id="markBig" width="48" height="48" style="width:96px;height:96px;image-rendering:pixelated;background:var(--app);border:1px solid var(--line);border-radius:14px"></canvas><span class="label">Dithered like the zedstreet horizon. The one effect on the page.</span></div></div>
+      <div class="ctl"><div class="label">Device</div><div class="seg" id="devices"></div></div>
+      <div class="ctl"><div class="label">Desktop layout</div><div class="seg" id="layouts"></div></div>
+      <div class="ctl"><div class="label">Phone layout</div><div class="seg" id="phones"></div></div>
+      <div class="ctl"><div class="label">Confirming a time</div><div class="seg" id="confirms"></div></div>
+      <div class="ctl"><div class="label">Background</div><div class="seg" id="themes"></div></div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- REFERENCES -->
+<section id="refs"><div class="wrap">
+  <header><div class="label">2 · References</div><h2>What the others look like</h2><p>Real booking pages, captured 16 December 2026. Tick the ideas you want to borrow. Click a screenshot to enlarge it.</p></header>
+  <div class="refs" id="refList"></div>
+</div></section>
+
+<!-- DECISIONS -->
+<section id="decide"><div class="wrap">
+  <header><div class="label">3 · Decisions</div><h2>How it's built and run</h2><p>One answer each unless it says otherwise. The tagged option is what Claude would pick.</p></header>
+  <div class="qs" id="qList"></div>
+</div></section>
+
+<!-- FEATURES -->
+<section id="features"><div class="wrap">
+  <header><div class="label">4 · Features</div><h2>What's in the first version</h2><p>Ticked boxes are Claude's suggestion for a small first version. Untick anything you don't need; tick anything you do.</p></header>
+  <div class="qs" id="fList"></div>
+  <div class="q" style="margin-top:14px"><div class="qh"><h3>Anything else?</h3><p>Ideas, must-haves, things to avoid.</p></div><textarea id="notes" placeholder="e.g. 'show my photo', 'only weekdays 10–6 Dubai time', 'no Fridays'"></textarea></div>
+</div></section>
+
+<!-- EXPORT -->
+<section id="export"><div class="wrap">
+  <header><div class="label">5 · Send to Claude</div><h2>Your choices</h2><p>This updates as you pick. Press <b>Copy choices</b> and paste it into the chat; Claude writes the final plan from it, then builds.</p></header>
+  <pre class="out" id="out"></pre>
+</div></section>
+
+<div class="bar"><div class="wrap"><span class="count" id="count"></span><div class="actions"><button class="cta ghost" id="reset">Reset to suggestions</button><button class="cta ghost" id="dl">Download .md</button><button class="cta" id="copy">Copy choices</button></div></div></div>
+<div class="lightbox" id="lb"><img alt="" /></div>
+<div class="toast" id="toast">Copied. Paste it into the chat.</div>
+
+<script>
+/* ---------- data ---------- */
+const ACCENTS = [
+  { id: 'pine', name: 'Pine (zedstreet green)', c: '#165c3f' },
+  { id: 'ink', name: 'Ink blue', c: '#24427a' },
+  { id: 'clay', name: 'Clay', c: '#a5482a' },
+  { id: 'plum', name: 'Plum', c: '#6a2c5a' },
+  { id: 'teal', name: 'Deep teal', c: '#0f5c63' },
+  { id: 'saffron', name: 'Saffron', c: '#9a6b0c' },
+  { id: 'graphite', name: 'Graphite', c: '#2c3236' },
+]
+const MARKS = [['clock', 'Clock'], ['calendar', 'Calendar'], ['hourglass', 'Hourglass'], ['sun', 'Sun arc']]
+const PREVIEW = {
+  devices: [['desktop', 'Desktop'], ['phone', 'Phone']],
+  layouts: [['panels', 'Three panels'], ['cols', 'Next few days']],
+  phones: [['week', 'Week strip + grouped'], ['month', 'Stacked month']],
+  confirms: [['inline', 'Confirm beside time'], ['button', 'Pick, then button']],
+  themes: [['light', 'Light'], ['dark', 'Dark']],
+}
+const SCREENS = [['book', 'Booking page'], ['links', 'Links list'], ['done', 'Confirmed'], ['admin', 'Admin']]
+
+const REFS = [
+  { id: 'calcom', img: 'designs/calcom.png', name: 'Cal.com', p: 'Three panels: details, month, times. Open days are filled squares, today solid. Almost no colour.', take: ['Three-panel desktop layout', 'Filled squares for open days'] },
+  { id: 'calendly', img: 'designs/calendly.webp', name: 'Calendly', p: 'The same layout, louder: blue circles, outlined blue times, a "Powered by" ribbon. Familiar to everyone.', take: ['Familiar Calendly-style flow'] },
+  { id: 'clockwise', img: 'designs/clockwise.webp', name: 'Clockwise', p: 'Three days of times side by side, "BEST" picks, and "Show more times" to keep lists short.', take: ['Several days side by side', '"Soonest" / suggested times'] },
+  { id: 'zoom', img: 'designs/zoom.webp', name: 'Zoom Scheduler', p: 'A week of columns with a small month for jumping ahead, and a 24-hour toggle.', take: ['12/24-hour toggle'] },
+  { id: 'maze', img: 'designs/maze.webp', name: 'Maze', p: 'Once you pick, a summary card shows the date and time in words beside the confirm button.', take: ['Chosen time shown in words before confirming'] },
+  { id: 'lyssna', img: 'designs/lyssna.webp', name: 'Lyssna', p: 'Split page: the description on one half, the picker on a tinted half. Room for explanation.', take: ['Split page with a longer description'] },
+  { id: 'hotjar', img: 'designs/hotjar.webp', name: 'Hotjar', p: 'Picking a time turns it into a split button with "Confirm" right beside it.', take: ['Confirm right beside the chosen time'] },
+  { id: 'preply', img: 'designs/preply.webp', name: 'Preply', p: 'A week strip and times grouped into Morning and Afternoon. Made for phones first.', take: ['Week strip on phones', 'Times grouped by part of day'] },
+  { id: 'tymeslot-paper', img: 'designs/tymeslot-paper.webp', name: 'Tymeslot · Paper', p: 'A plain list of meeting types with length and location: the clearest "pick a meeting" page.', take: ['Plain list of booking links'] },
+  { id: 'tymeslot-quill', img: 'designs/tymeslot-quill.webp', name: 'Tymeslot · Quill', p: 'Photo background, glass card and a four-step progress bar. How heavy a booking page can get.', take: ['Your photo on the page'] },
+]
+
+const QUESTIONS = [
+  { id: 'providers', multi: true, h: 'Calendars', p: 'Which calendars bookit reads free time from and writes bookings into.', o: [
+    ['google', 'Google Calendar + Meet', 'For book.zedstreet.com. Free/busy and events through the Google Calendar API.', true],
+    ['microsoft', 'Outlook + Teams', 'For book.zaini.io. Microsoft Graph, works with a personal Outlook account.', true],
+    ['caldav', 'CalDAV (iCloud, Fastmail…)', 'Later. Harder to do well; no automatic video links.', false] ] },
+  { id: 'sites', multi: true, h: 'First deployments', p: 'Which sites to set up once it works.', o: [
+    ['zedstreet', 'book.zedstreet.com', 'Google, zedstreet look.', true],
+    ['zaini', 'book.zaini.io', 'Outlook, your personal look.', true] ] },
+  { id: 'storage', h: 'Where the admin page gets bookings', p: 'bookit has to remember bookings to list them.', o: [
+    ['calendar', 'Read them from the calendar', 'Each event bookit creates is tagged; admin lists those. No database. Deleting the event removes it from the list.', true],
+    ['db', 'A small database', 'Postgres or SQLite keeps a record of every booking, even if the event is deleted. One more thing to run.', false],
+    ['both', 'Both', 'Database is the record; calendar is kept in sync.', false] ] },
+  { id: 'auth', h: 'Admin login', p: 'How you get into the admin page.', o: [
+    ['password', 'One password', 'Set in an environment variable. Simplest.', true],
+    ['users', 'Usernames + passwords', 'A few logins listed in config (passwords hashed).', false],
+    ['oauth', 'Sign in with Google / Microsoft', 'Uses the same account as the calendar.', false] ] },
+  { id: 'email', h: 'Emails to guests', p: 'How guests hear about their booking.', o: [
+    ['invite', 'The calendar invite only', 'Google or Outlook sends the invite with the Meet/Teams link. No email service.', true],
+    ['resend', 'Invite + our own email', 'A branded confirmation through an email service like Resend. Needs a sender domain.', false] ] },
+  { id: 'stack', h: 'Stack', p: 'What it is written in. Agents need to read and change it easily.', o: [
+    ['next', 'Next.js', 'Pages and API in one app; every agent knows it. Deploys to Vercel in one step.', true],
+    ['vite', 'Vite + React + Vercel functions', 'Same setup as the zedstreet site. Lighter, a bit more wiring.', false],
+    ['hono', 'Hono + plain HTML', 'Tiny server, almost no front-end framework. Runs anywhere.', false] ] },
+  { id: 'host', h: 'Hosting', p: 'Where each copy runs.', o: [
+    ['vercel', 'Vercel', 'Already used for zedstreet. Free tier is enough.', true],
+    ['railway', 'Railway', 'Already connected. A small always-on server.', false],
+    ['cloudflare', 'Cloudflare', 'Workers and Pages; cheapest at scale.', false] ] },
+  { id: 'config', h: 'Config file', p: 'The one file your agent edits.', o: [
+    ['ts', 'bookit.config.ts', 'Typed, so mistakes show up before deploying. Comments allowed.', true],
+    ['json', 'bookit.json', 'Plain data; no types.', false],
+    ['yaml', 'bookit.yaml', 'Readable, but easy to break with indentation.', false] ] },
+  { id: 'lang', h: 'Languages', p: 'Language of the booking page.', o: [
+    ['en', 'English only', 'Start simple.', true],
+    ['en-ar', 'English + Arabic (right to left)', 'Matches zedstreet; guests choose.', false] ] },
+  { id: 'licence', h: 'Licence', p: 'If the repo is public, so others can fork it.', o: [
+    ['mit', 'MIT', 'Anyone can use and change it, no strings.', true],
+    ['agpl', 'AGPL', 'Changes must be shared if they host it for others.', false],
+    ['private', 'Keep it private for now', 'Decide later.', false] ] },
+]
+
+const FEATURES = [
+  { h: 'Booking', items: [
+    ['links', 'Several booking links', 'e.g. /intro (30 min) and /demo (45 min), each with its own URL.', true],
+    ['hours', 'Weekly hours and time zone', 'e.g. Mon–Thu 10:00–18:00 Dubai time.', true],
+    ['overrides', 'Days off and one-off changes', 'Block holidays or open a Saturday.', true],
+    ['buffers', 'Buffers between meetings', 'e.g. 10 minutes before and after.', true],
+    ['notice', 'Minimum notice', 'e.g. no bookings in the next 4 hours.', true],
+    ['window', 'How far ahead', 'e.g. up to 30 days.', true],
+    ['limit', 'Daily limit', 'e.g. at most 3 bookings a day.', false],
+    ['question', 'One optional question', 'e.g. "What would you like to talk about?"', true],
+    ['moreq', 'Custom questions per link', 'Several fields, required or optional.', false],
+    ['tz', 'Guest’s time zone, detected', 'Times shown in their zone, with a switcher.', true],
+    ['soonest', '"Soonest time" shortcut', 'Jump to the next free slot.', false],
+    ['h24', '12/24-hour toggle', '', false],
+    ['ics', 'Add to calendar on the confirmation', '.ics download and Google/Outlook links.', true],
+    ['cancel', 'Cancel and reschedule links', 'In the confirmation, no login needed.', false],
+    ['approve', 'Approve before confirming', 'Bookings wait until you accept.', false] ] },
+  { h: 'Admin', items: [
+    ['list', 'Upcoming and past bookings', 'Who, when, which link, their answer.', true],
+    ['search', 'Search and filter', '', false],
+    ['admincancel', 'Cancel a booking from admin', 'Also removes the calendar event and tells the guest.', false],
+    ['csv', 'Export to CSV', '', false] ] },
+  { h: 'Protection', items: [
+    ['rate', 'Rate limiting', 'Stops someone booking every slot.', true],
+    ['honeypot', 'Invisible spam trap', 'A hidden field bots fill in.', true],
+    ['captcha', 'Cloudflare Turnstile check', 'A light human check on the form.', false] ] },
+  { h: 'Around it', items: [
+    ['embed', 'Embed on a website', 'A popup so zedstreet’s "Book a call" opens bookit in place.', false],
+    ['og', 'Link preview image per link', 'Like the zedstreet pages.', true],
+    ['webhook', 'Webhook on new bookings', 'For n8n, Zapier or your own code.', false],
+    ['notify', 'Telegram / Slack message on new bookings', '', false],
+    ['remind', 'Reminder emails', 'Needs the "own email" option.', false],
+    ['darkmode', 'Follow the visitor’s dark mode', '', false] ] },
+  { h: 'Not planned (tick to ask for it anyway)', items: [
+    ['payments', 'Paid bookings', 'Stripe.', false],
+    ['teams', 'Team scheduling / round robin', '', false],
+    ['polls', 'Group polls', 'Rallly does this.', false] ] },
+]
+
+/* ---------- state ---------- */
+const DEFAULTS = () => ({
+  accent: 'pine', mark: 'clock', device: 'desktop', layout: 'panels', phone: 'week', confirm: 'inline', theme: 'light', screen: 'book',
+  refs: { 'Three-panel desktop layout': true, 'Filled squares for open days': true, 'Confirm right beside the chosen time': true, 'Week strip on phones': true, 'Times grouped by part of day': true, 'Plain list of booking links': true, 'Chosen time shown in words before confirming': true },
+  q: Object.fromEntries(QUESTIONS.map(q => [q.id, q.multi ? q.o.filter(o => o[3]).map(o => o[0]) : (q.o.find(o => o[3]) || q.o[0])[0]])),
+  f: Object.fromEntries(FEATURES.flatMap(g => g.items).map(i => [i[0], i[3]])),
+  notes: '', sel: { day: 18, time: '11:30' },
+})
+let S
+try { S = Object.assign(DEFAULTS(), JSON.parse(localStorage.getItem('bookit-picks') || '{}')) } catch { S = DEFAULTS() }
+const save = () => { localStorage.setItem('bookit-picks', JSON.stringify(S)); renderOut() }
+
+/* ---------- helpers ---------- */
+const $ = (s) => document.querySelector(s)
+const mix = (hex, w) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; const m = (c) => Math.round(c + (255 - c) * w); return `rgb(${m(r)},${m(g)},${m(b)})` }
+const accent = () => ACCENTS.find(a => a.id === S.accent) || ACCENTS[0]
+function applyAccent() { const a = accent(); document.documentElement.style.setProperty('--accent', a.c); document.documentElement.style.setProperty('--tint', mix(a.c, 0.84)); $('#accentName').textContent = a.name }
+
+/* dithered marks: an intensity field per shape, thresholded with a 4×4 Bayer matrix */
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map(r => r.map(v => (v + 0.5) / 16))
+function field(kind, x, y, n) {
+  const u = (x + 0.5) / n * 2 - 1, v = (y + 0.5) / n * 2 - 1, r = Math.hypot(u, v)
+  if (kind === 'clock') {
+    if (r > 0.92) return 0
+    if (r > 0.78) return 1
+    const ang = Math.atan2(v, u), onHand = (a, len, w) => { const px = Math.cos(a), py = Math.sin(a), t = u * px + v * py, d = Math.abs(-u * py + v * px); return t > -0.05 && t < len && d < w }
+    if (onHand(-Math.PI / 2, 0.6, 0.08) || onHand(0.35, 0.45, 0.08) || r < 0.1) return 1
+    return 0.12 + 0.55 * (1 - (v + 1) / 2) * (1 - r)
+  }
+  if (kind === 'calendar') {
+    const ax = Math.abs(u), inBox = ax < 0.82 && v > -0.72 && v < 0.86
+    if (!inBox) return (Math.abs(u + 0.4) < 0.07 || Math.abs(u - 0.4) < 0.07) && v > -0.92 && v < -0.6 ? 1 : 0
+    if (v < -0.38) return 1
+    if (ax > 0.7 || v > 0.74) return 1
+    const gx = ((u + 0.82) / 1.64) * 4, gy = ((v + 0.38) / 1.12) * 3, cx = gx % 1, cy = gy % 1
+    if (Math.floor(gx) === 2 && Math.floor(gy) === 1) return cx > 0.18 && cx < 0.82 && cy > 0.18 && cy < 0.82 ? 1 : 0.15
+    return cx > 0.3 && cx < 0.7 && cy > 0.3 && cy < 0.7 ? 0.45 : 0.06 + 0.25 * ((v + 0.38) / 1.12)
+  }
+  if (kind === 'hourglass') {
+    if (Math.abs(v) > 0.9 || Math.abs(u) > 0.75) return 0
+    if (Math.abs(v) > 0.78) return 1
+    const half = Math.abs(v) / 0.78 * 0.62 + 0.06
+    if (Math.abs(u) > half + 0.1) return 0
+    if (Math.abs(u) > half) return 1
+    return v > 0 ? 0.35 + 0.6 * (v / 0.78) : (v < -0.45 ? 0.5 : 0.08)
+  }
+  // sun arc: a half sun rising over a horizon line
+  if (v > 0.35) return v < 0.48 ? 1 : 0.1 + 0.5 * (1 - (v - 0.48) / 0.52) * 0.6
+  if (r < 0.62 && v < 0.35) return 0.4 + 0.6 * (1 - r / 0.62)
+  const a = Math.atan2(v, u); if (v < 0.3 && r > 0.75 && r < 0.95 && Math.abs(Math.sin(a * 5)) > 0.8) return 1
+  return 0
+}
+function drawMark(canvas, kind, color) {
+  const n = canvas.width, ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, n, n); ctx.fillStyle = color
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (field(kind, x, y, n) > BAYER[y % 4][x % 4]) ctx.fillRect(x, y, 1, 1)
+}
+function markCanvas(px) { const c = document.createElement('canvas'); c.width = c.height = 24; c.style.width = c.style.height = px + 'px'; c.style.imageRendering = 'pixelated'; drawMark(c, S.mark, S.theme === 'dark' ? '#e6eee9' : accent().c); return c }
+
+/* ---------- segmented controls ---------- */
+function seg(el, opts, key, after) {
+  el.innerHTML = ''
+  for (const [id, label] of opts) { const b = document.createElement('button'); b.className = 'tab'; b.textContent = label; b.setAttribute('aria-pressed', S[key] === id); b.onclick = () => { S[key] = id; save(); renderControls(); renderMock(); after && after() }; el.appendChild(b) }
+}
+function renderControls() {
+  const sw = $('#swatches'); sw.innerHTML = ''
+  for (const a of ACCENTS) { const b = document.createElement('button'); b.className = 'sw'; b.style.background = a.c; b.title = a.name; b.setAttribute('aria-pressed', S.accent === a.id); b.onclick = () => { S.accent = a.id; applyAccent(); save(); renderControls(); renderMock() }; sw.appendChild(b) }
+  seg($('#marks'), MARKS, 'mark'); seg($('#devices'), PREVIEW.devices, 'device'); seg($('#layouts'), PREVIEW.layouts, 'layout'); seg($('#phones'), PREVIEW.phones, 'phone'); seg($('#confirms'), PREVIEW.confirms, 'confirm'); seg($('#themes'), PREVIEW.themes, 'theme'); seg($('#screens'), SCREENS, 'screen')
+  drawMark($('#markBig'), S.mark, accent().c); drawMark($('#logo'), S.mark, accent().c)
+}
+
+/* ---------- mock ---------- */
+const OPEN = [17, 18, 21, 22, 23, 28, 29, 30]
+const TIMES = ['10:00', '10:30', '11:30', '13:00', '14:30', '15:00', '16:30']
+function timeButtons() {
+  return TIMES.map(t => {
+    const sel = S.sel.time === t
+    if (sel && S.confirm === 'inline') return `<div class="split"><div class="time sel" data-t="${t}">${t}</div><div class="go" data-go>Confirm</div></div>`
+    return `<div class="time ${sel ? 'sel' : ''}" data-t="${t}">${t}</div>`
+  }).join('')
+}
+function monthGrid() {
+  let h = '<div class="grid7">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="dow">${d}</div>`).join('')
+  h += '<div></div>'.repeat(1)
+  for (let d = 1; d <= 31; d++) { const open = OPEN.includes(d); h += `<div class="day ${open ? 'open' : ''} ${S.sel.day === d ? 'sel' : ''}" ${open ? `data-d="${d}"` : ''}>${d}</div>` }
+  return h + '</div>'
+}
+const details = () => `<div class="who"><span class="m"></span>Zaini · zedstreet</div><div class="ttl">Intro call</div><div class="meta"><span>◷ 30 minutes</span><span>▶ Google Meet</span><span>◎ Asia/Dubai</span></div><p class="muted" style="margin-top:14px;font-size:12px">A first conversation about what you need. We'll send a Meet link.</p>`
+const chosenWords = () => S.sel.time ? `<div style="margin-top:16px;padding-top:12px;border-top:1px solid #dfe5df;font-size:12px"><div class="muted">You picked</div><div style="font-weight:500;margin-top:2px">${wd(S.sel.day)} ${S.sel.day} December, ${S.sel.time}–${addMin(S.sel.time, 30)}</div></div>` : ''
+const wd = (d) => new Date(2026, 11, d).toLocaleDateString('en-GB', { weekday: 'long' })
+const addMin = (t, m) => { let [h, mm] = t.split(':').map(Number); mm += m; h += Math.floor(mm / 60); mm %= 60; return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}` }
+function renderMock() {
+  const m = $('#mock'); const dark = S.theme === 'dark'
+  m.className = 'mock' + (dark ? ' dark' : ''); $('#stage').classList.toggle('dark', dark)
+  let html = ''
+  const btnRow = S.confirm === 'button' ? `<button class="btn" style="width:100%;margin-top:10px" data-go ${S.sel.time ? '' : 'disabled style="opacity:.4;width:100%;margin-top:10px"'}>Continue</button>` : ''
+  if (S.screen === 'book' && S.device === 'desktop') {
+    if (S.layout === 'panels') html = `<div class="card desk"><div class="pane">${details()}${chosenWords()}</div><div class="pane month"><h4>December 2026 <span class="muted">‹ ›</span></h4>${monthGrid()}</div><div class="pane"><div style="font-weight:500">${wd(S.sel.day).slice(0, 3)} ${S.sel.day}</div><div class="times">${timeButtons()}</div>${btnRow}</div></div>`
+    else html = `<div class="card desk cols"><div class="pane">${details()}${chosenWords()}</div><div class="pane"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="font-weight:500">Next available</b><span class="muted">‹ ›</span></div><div class="colgrid">${[17, 18, 21].map(d => `<div><div class="dh">${['Thu', 'Fri', 'Mon'][[17, 18, 21].indexOf(d)]}<b>${d}</b></div><div class="times">${TIMES.slice(0, 5).map(t => { const sel = S.sel.day === d && S.sel.time === t; return sel && S.confirm === 'inline' ? `<div class="split"><div class="time sel">${t}</div><div class="go" data-go>✓</div></div>` : `<div class="time ${sel ? 'sel' : ''}" data-t="${t}" data-dd="${d}">${t}</div>` }).join('')}</div></div>`).join('')}</div>${btnRow}</div></div>`
+  } else if (S.screen === 'book') {
+    const top = `<div class="who"><span class="m"></span>Zaini · zedstreet</div><div class="ttl" style="font-size:22px">Intro call</div><div class="meta" style="grid-template-columns:auto auto auto;justify-content:start;gap:12px"><span>◷ 30 min</span><span>▶ Meet</span><span>◎ Dubai</span></div>`
+    let body
+    if (S.phone === 'week') body = `<div style="margin-top:16px;font-weight:500;display:flex;justify-content:space-between">December <span class="muted">‹ ›</span></div><div class="week">${[[15, 'M'], [16, 'T'], [17, 'W'], [18, 'T'], [19, 'F'], [20, 'S'], [21, 'S']].map(([d, w]) => { const open = OPEN.includes(d); return `<div class="wd ${open ? 'open' : ''} ${S.sel.day === d ? 'sel' : ''}" ${open ? `data-d="${d}"` : ''}>${w}<b>${d}</b></div>` }).join('')}</div><div class="grp">MORNING</div><div class="tgrid">${TIMES.slice(0, 3).map(t => cell(t)).join('')}</div><div class="grp">AFTERNOON</div><div class="tgrid">${TIMES.slice(3).map(t => cell(t)).join('')}</div>`
+    else body = `<div class="month" style="margin-top:16px"><h4>December 2026 <span class="muted">‹ ›</span></h4>${monthGrid()}</div><div style="font-weight:500;margin-top:14px">${wd(S.sel.day).slice(0, 3)} ${S.sel.day}</div><div class="times">${timeButtons()}</div>`
+    const foot = S.confirm === 'inline' && S.sel.time ? `<button class="btn" style="width:100%;margin-top:16px" data-go>Confirm ${S.sel.time}</button>` : btnRow
+    html = `<div class="phone"><div class="screen">${top}${body}${foot}</div></div>`
+  } else if (S.screen === 'links') {
+    const rows = [['Intro call', '30 minutes · Google Meet', 'A first conversation about what you need.'], ['Product demo', '45 minutes · Google Meet', 'See the app on your own data.'], ['Quick question', '15 minutes · Phone', '']]
+    html = `<div class="card links"><div style="padding:22px 20px"><div class="who"><span class="m"></span>zedstreet</div><div class="ttl">Book a time with us</div></div>${rows.map(r => `<div class="row"><div><div style="font-weight:500;font-size:14px">${r[0]}</div><div class="muted" style="font-size:12px">${r[1]}</div>${r[2] ? `<div class="muted" style="font-size:12px;margin-top:2px">${r[2]}</div>` : ''}</div><span class="muted">›</span></div>`).join('')}</div>`
+  } else if (S.screen === 'done') {
+    html = `<div class="card done"><div class="tick">✓</div><div class="ttl" style="margin-top:14px">You're booked</div><p class="muted" style="margin-top:6px">Intro call with Zaini<br/><b style="color:inherit;font-weight:500">${wd(S.sel.day)} ${S.sel.day} December, ${S.sel.time || '11:30'}–${addMin(S.sel.time || '11:30', 30)} (Dubai)</b></p><p class="muted" style="margin-top:10px;font-size:12px">A calendar invite with the Meet link is on its way to your inbox.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:18px"><button class="btn">Add to calendar</button><button class="btn ghost">Book another</button></div></div>`
+  } else {
+    const rows = [['Faisal Al Mansouri', 'Intro call', 'Fri 18 Dec, 11:30', 'Wants to replace their spreadsheets', 'upcoming'], ['Elena Rossi', 'Product demo', 'Mon 21 Dec, 14:30', '—', 'upcoming'], ['Khalid Haddad', 'Intro call', 'Tue 15 Dec, 10:00', 'Referred by Noa', 'past'], ['Sara Ibrahim', 'Quick question', 'Mon 14 Dec, 16:30', 'About Arabic support', 'past']]
+    html = `<div class="card admin"><div style="padding:18px 16px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><span class="m"></span><b style="font-weight:500">Bookings</b></div><span class="muted" style="font-size:12px">Signed in · Log out</span></div><table><thead><tr><th>Guest</th><th>Link</th><th>When (Dubai)</th><th>Note</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td style="font-variant-numeric:tabular-nums">${r[2]}</td><td class="muted">${r[3]}</td><td>${r[4] === 'upcoming' ? '<span class="pill">Upcoming</span>' : '<span class="muted" style="font-size:11px">Past</span>'}</td></tr>`).join('')}</tbody></table></div>`
+  }
+  m.innerHTML = html
+  m.querySelectorAll('.m').forEach(el => el.replaceWith(markCanvas(18)))
+  m.querySelectorAll('[data-d]').forEach(el => el.onclick = () => { S.sel.day = +el.dataset.d; S.sel.time = null; save(); renderMock() })
+  m.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { if (el.dataset.dd) S.sel.day = +el.dataset.dd; S.sel.time = el.dataset.t; save(); renderMock() })
+  m.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { if (!S.sel.time) return; S.screen = 'done'; save(); renderControls(); renderMock() })
+}
+function cell(t) { const sel = S.sel.time === t; return `<div class="time ${sel ? 'sel' : ''}" data-t="${t}">${t}</div>` }
+
+/* ---------- references ---------- */
+function renderRefs() {
+  $('#refList').innerHTML = REFS.map(r => `<article class="ref"><img src="${r.img}" alt="${r.name} booking page" loading="lazy" data-full="${r.img}" onerror="this.style.display='none'"><div class="body"><h3>${r.name}</h3><p>${r.p}</p>${r.take.map(t => `<label class="opt take"><input type="checkbox" data-ref="${t}" ${S.refs[t] ? 'checked' : ''}><span class="t" style="font-size:13px">Borrow: ${t}</span></label>`).join('')}</div></article>`).join('')
+  document.querySelectorAll('[data-ref]').forEach(i => i.onchange = () => { S.refs[i.dataset.ref] = i.checked; save() })
+  document.querySelectorAll('.ref img').forEach(img => img.onclick = () => { $('#lb img').src = img.dataset.full; $('#lb').classList.add('on') })
+  $('#lb').onclick = () => $('#lb').classList.remove('on')
+}
+
+/* ---------- questions & features ---------- */
+function renderQs() {
+  $('#qList').innerHTML = QUESTIONS.map(q => `<div class="q"><div class="qh"><h3>${q.h}</h3><p>${q.p}${q.multi ? ' Pick any.' : ''}</p></div><div class="opts">${q.o.map(([id, t, d, rec]) => { const checked = q.multi ? S.q[q.id].includes(id) : S.q[q.id] === id; return `<label class="opt"><input type="${q.multi ? 'checkbox' : 'radio'}" name="q-${q.id}" value="${id}" ${checked ? 'checked' : ''}><div class="t">${t}${rec ? '<span class="rec">Suggested</span>' : ''}</div><div class="d">${d}</div></label>` }).join('')}</div></div>`).join('')
+  document.querySelectorAll('#qList input').forEach(i => i.onchange = () => { const id = i.name.slice(2), q = QUESTIONS.find(x => x.id === id); S.q[id] = q.multi ? [...document.querySelectorAll(`[name="${i.name}"]:checked`)].map(x => x.value) : i.value; save() })
+  $('#fList').innerHTML = FEATURES.map(g => `<div class="q"><div class="qh"><h3>${g.h}</h3></div><div class="opts">${g.items.map(([id, t, d, rec]) => `<label class="opt"><input type="checkbox" data-f="${id}" ${S.f[id] ? 'checked' : ''}><div class="t">${t}${rec ? '<span class="rec">Suggested</span>' : ''}</div>${d ? `<div class="d">${d}</div>` : ''}</label>`).join('')}</div></div>`).join('')
+  document.querySelectorAll('[data-f]').forEach(i => i.onchange = () => { S.f[i.dataset.f] = i.checked; save() })
+  $('#notes').value = S.notes || ''; $('#notes').oninput = (e) => { S.notes = e.target.value; save() }
+}
+
+/* ---------- export ---------- */
+const label = (arr, id) => (arr.find(x => x[0] === id) || [, id])[1]
+function summary() {
+  const L = []
+  L.push('# bookit: my picks', '')
+  L.push('## Look', `- Accent: ${accent().name} (${accent().c})`, `- Mark: dithered ${label(MARKS, S.mark).toLowerCase()}`, `- Desktop layout: ${label(PREVIEW.layouts, S.layout)}`, `- Phone layout: ${label(PREVIEW.phones, S.phone)}`, `- Confirming: ${label(PREVIEW.confirms, S.confirm)}`, `- Background: ${label(PREVIEW.themes, S.theme)}`, '')
+  const refs = Object.entries(S.refs).filter(([, v]) => v).map(([k]) => k)
+  L.push('## Borrow from references', ...(refs.length ? refs.map(r => `- ${r}`) : ['- (none)']), '')
+  L.push('## Decisions')
+  for (const q of QUESTIONS) { const v = S.q[q.id]; const names = (Array.isArray(v) ? v : [v]).map(id => (q.o.find(o => o[0] === id) || [, id])[1]); L.push(`- ${q.h}: ${names.length ? names.join(', ') : '(none)'}`) }
+  L.push('')
+  L.push('## Features')
+  for (const g of FEATURES) { const on = g.items.filter(i => S.f[i[0]]); if (on.length) { L.push(`- ${g.h}: ${on.map(i => i[1]).join('; ')}`) } }
+  const off = FEATURES.flatMap(g => g.items).filter(i => !S.f[i[0]] && i[3]); if (off.length) L.push(`- Dropped from suggestions: ${off.map(i => i[1]).join('; ')}`)
+  if ((S.notes || '').trim()) L.push('', '## Notes', S.notes.trim())
+  return L.join('\n')
+}
+function renderOut() {
+  $('#out').textContent = summary()
+  const n = Object.values(S.f).filter(Boolean).length
+  $('#count').textContent = `${n} features · ${Object.values(S.refs).filter(Boolean).length} ideas borrowed · saved in this browser`
+}
+const toast = (t) => { $('#toast').textContent = t; $('#toast').classList.add('on'); setTimeout(() => $('#toast').classList.remove('on'), 1800) }
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(summary()); toast('Copied. Paste it into the chat.') } catch { const r = document.createRange(); r.selectNode($('#out')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); toast('Copied. Paste it into the chat.') } }
+$('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([summary()], { type: 'text/markdown' })); a.download = 'bookit-picks.md'; a.click() }
+$('#reset').onclick = () => { localStorage.removeItem('bookit-picks'); S = DEFAULTS(); init(); toast('Back to the suggestions.') }
+
+function init() { applyAccent(); renderControls(); renderMock(); renderRefs(); renderQs(); renderOut() }
+init()
+</script>
+</body>
+</html>
