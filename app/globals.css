@@ -139,6 +139,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .state { position: relative; text-align: center; padding: 44px 32px 40px; display: grid; justify-items: center; gap: 10px; }
 .state .icon svg { display: block; }
 .done-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.done-actions .btn img, .done-actions .btn svg { flex: none; display: block; }
 
 /* admin */
 .admin { width: 100%; max-width: 1080px; display: grid; gap: 14px; }

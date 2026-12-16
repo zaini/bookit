@@ -121,9 +121,9 @@ export function Booker({ link, owner, look, mark }: Props) {
           <p style={{ fontWeight: 500 }}>{when(booked)}</p>
           <p className="soft" style={{ fontSize: 14, maxWidth: '38ch' }}>A calendar invite{booked.joinUrl ? ' with the meeting link' : ''} is on its way to your inbox.</p>
           <div className="done-actions">
-            <a className="btn" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`} download={`${link.slug}.ics`}>Add to calendar</a>
-            <a className="btn ghost" href={googleLink(link.title, owner.name, booked)} target="_blank" rel="noreferrer">Google</a>
-            <a className="btn ghost" href={outlookLink(link.title, owner.name, booked)} target="_blank" rel="noreferrer">Outlook</a>
+            <a className="btn" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`} download={`${link.slug}.ics`}><Icon d="M8 3v4M16 3v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM12 12v5M9.5 14.5h5" />Add to calendar</a>
+            <a className="btn ghost" href={googleLink(link.title, owner.name, booked)} target="_blank" rel="noreferrer"><img src="/brands/gcal.svg" alt="" width={18} height={18} />Google</a>
+            <a className="btn ghost" href={outlookLink(link.title, owner.name, booked)} target="_blank" rel="noreferrer"><img src="/brands/outlook.svg" alt="" width={18} height={18} />Outlook</a>
           </div>
         </div>
       </div>
