@@ -1,5 +1,5 @@
 import type { Booking, Calendar, NewBooking } from './index.ts'
-import { eventDescription, notifyList } from './index.ts'
+import { eventDescription, notifyList, notifyText } from './index.ts'
 
 /**
  * Outlook / Microsoft 365, with Teams links, through Microsoft Graph. Needs an app registration in the Azure portal
@@ -62,8 +62,8 @@ async function notifyCopy(b: NewBooking, joinUrl?: string) {
     await api('/me/events', {
       method: 'POST',
       body: JSON.stringify({
-        subject: `Booked: ${b.title} with ${b.name}`,
-        body: { contentType: 'text', content: [`${b.name} <${b.email}> booked ${b.title}.`, b.note ? `\nThey wrote: ${b.note}` : '', joinUrl ? `\nJoin: ${joinUrl}` : ''].join('\n').trim() },
+        subject: `New booking: ${b.title}`,
+        body: { contentType: 'text', content: notifyText(b, joinUrl) },
         start: { dateTime: b.start.replace(/Z$/, ''), timeZone: 'UTC' }, end: { dateTime: b.end.replace(/Z$/, ''), timeZone: 'UTC' },
         location: joinUrl ? { displayName: joinUrl } : undefined,
         attendees: to.map((address) => ({ emailAddress: { address }, type: 'required' })),

@@ -1,5 +1,5 @@
 import type { Booking, Calendar, NewBooking } from './index.ts'
-import { eventDescription, notifyList } from './index.ts'
+import { eventDescription, notifyList, notifyText } from './index.ts'
 
 /**
  * Google Calendar, with Meet links. Needs a Google Cloud OAuth client and a refresh token for the owner's account,
@@ -86,8 +86,8 @@ async function notifyCopy(b: NewBooking, joinUrl?: string) {
     await api(`/calendars/${calendarId()}/events?sendUpdates=all`, {
       method: 'POST',
       body: JSON.stringify({
-        summary: `Booked: ${b.title} with ${b.name}`,
-        description: [`${b.name} <${b.email}> booked ${b.title}.`, b.note ? `\nThey wrote: ${b.note}` : '', joinUrl ? `\nJoin: ${joinUrl}` : ''].join('\n').trim(),
+        summary: `New booking: ${b.title}`,
+        description: notifyText(b, joinUrl),
         start: { dateTime: b.start }, end: { dateTime: b.end },
         location: joinUrl,
         attendees: to.map((email) => ({ email })),

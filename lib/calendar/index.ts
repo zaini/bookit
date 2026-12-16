@@ -23,6 +23,20 @@ export type Booking = {
 
 export type NewBooking = Omit<Booking, 'id' | 'joinUrl' | 'calendarUrl'> & { location: 'meet' | 'teams' | 'other'; locationLabel?: string; description: string }
 
+/**
+ * The text of the copy sent to notify addresses. It goes out from the owner's calendar, so the guest's words are kept
+ * plain: links stripped, whitespace collapsed, the note cut short. The full note is on the admin page.
+ */
+export function notifyText(b: NewBooking, joinUrl?: string) {
+  const plain = (s: string, max: number) => s.replace(/(https?:\/\/|www\.)\S*/gi, '[link removed]').replace(/\s+/g, ' ').trim().slice(0, max)
+  return [
+    `${plain(b.name, 80)} (${b.email}) booked ${b.title}.`,
+    b.note ? `\nTheir note, shortened: “${plain(b.note, 200)}”` : '',
+    joinUrl ? `\nJoin: ${joinUrl}` : '',
+    `\nAll bookings: ${config.site.url}/admin`,
+  ].join('\n').trim()
+}
+
 /** Everyone told about each booking besides the guest: config.notify plus NOTIFY_EMAILS, without duplicates. */
 export const notifyList = () => [...new Set([...(config.notify ?? []), ...(process.env.NOTIFY_EMAILS ?? '').split(',')].map((e) => e.trim().toLowerCase()).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))]
 
