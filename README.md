@@ -17,7 +17,7 @@ npm run dev
 Open <http://localhost:3000>. Out of the box the calendar is set to `'demo'`: made-up busy times, and bookings kept in
 memory until the server restarts. No keys needed.
 
-For the admin page, create `.env.local` with `ADMIN_PASSWORD=something` and open <http://localhost:3000/admin>.
+For the admin page, create `.env.local` with `ADMIN_PASSWORD=` and a random password of at least 16 characters (`openssl rand -base64 24`) and open <http://localhost:3000/admin>.
 
 ## Make it yours
 

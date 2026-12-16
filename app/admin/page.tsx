@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import config from '@/bookit.config.ts'
 import { calendar, type Booking } from '@/lib/calendar/index.ts'
-import { COOKIE, password, signedIn } from '@/lib/session.ts'
+import { COOKIE, MIN_LENGTH, password, passwordTooShort, signedIn } from '@/lib/session.ts'
 import { horizon, mark } from '@/lib/site.ts'
 
 export const metadata: Metadata = { title: `Bookings · ${config.site.title}`, robots: { index: false } }
@@ -37,7 +37,7 @@ export default async function Admin({ searchParams }: Props) {
                 <button className="btn">Sign in</button>
               </form>
             ) : (
-              <p className="soft" style={{ fontSize: 14 }}>The admin page is off. Set <code>ADMIN_PASSWORD</code> in the environment to turn it on.</p>
+              <p className="soft" style={{ fontSize: 14 }}>{passwordTooShort() ? <>The admin page is off: <code>ADMIN_PASSWORD</code> needs at least {MIN_LENGTH} characters.</> : <>The admin page is off. Set <code>ADMIN_PASSWORD</code> (at least {MIN_LENGTH} characters) in the environment to turn it on.</>}</p>
             )}
             <div className="art" dangerouslySetInnerHTML={{ __html: horizon() }} />
           </div>
