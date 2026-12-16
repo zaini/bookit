@@ -16,6 +16,8 @@ const config: Config = {
     url: 'https://book.zedstreet.com',
   },
   calendar: 'google',
+  // Also told about every booking. More addresses can go in NOTIFY_EMAILS, kept out of this public file.
+  notify: [],
   look: {
     accent: '#165c3f',
     mark: 'calendar',

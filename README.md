@@ -69,6 +69,8 @@ look: {
 - **`owner`**: your name, a line under it, your calendar's email, and the time zone your hours are written in.
 - **`hours`** and **`overrides`**: weekly hours with breaks, plus days off or one-off changes by date.
 - **`rules`**: buffers between meetings, minimum notice, how far ahead people can book. Any link can override them.
+- **`notify`**: extra addresses told about every booking, like a personal inbox. They're added as hidden optional
+  guests. Put private ones in `NOTIFY_EMAILS` instead of the config.
 - **`links`**: each booking link's URL, title, length, place (Meet, Teams, phone or your own words) and one optional
   question.
 

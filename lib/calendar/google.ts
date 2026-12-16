@@ -1,5 +1,5 @@
 import type { Booking, Calendar } from './index.ts'
-import { eventDescription } from './index.ts'
+import { eventDescription, notifyList } from './index.ts'
 
 /**
  * Google Calendar, with Meet links. Needs a Google Cloud OAuth client and a refresh token for the owner's account,
@@ -56,7 +56,8 @@ export function google(): Calendar {
           summary: `${b.title}: ${b.name}`,
           description: eventDescription(b),
           start: { dateTime: b.start }, end: { dateTime: b.end },
-          attendees: [{ email: b.email, displayName: b.name }],
+          attendees: [{ email: b.email, displayName: b.name }, ...notifyList().filter((e) => e !== b.email.toLowerCase()).map((email) => ({ email, optional: true }))],
+          guestsCanSeeOtherGuests: false,
           location: b.location === 'other' ? b.locationLabel : undefined,
           conferenceData: b.location === 'meet' ? { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } } } : undefined,
           extendedProperties: { private: { bookit: '1', bookitLink: b.link, bookitName: b.name, bookitEmail: b.email, bookitNote: b.note ?? '', bookitTitle: b.title } },

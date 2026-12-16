@@ -1,5 +1,5 @@
 import type { Booking, Calendar } from './index.ts'
-import { eventDescription } from './index.ts'
+import { eventDescription, notifyList } from './index.ts'
 
 /**
  * Outlook / Microsoft 365, with Teams links, through Microsoft Graph. Needs an app registration in the Azure portal
@@ -63,7 +63,8 @@ export function microsoft(): Calendar {
           subject: `${b.title}: ${b.name}`,
           body: { contentType: 'text', content: eventDescription(b) },
           start: { dateTime: b.start.replace(/Z$/, ''), timeZone: 'UTC' }, end: { dateTime: b.end.replace(/Z$/, ''), timeZone: 'UTC' },
-          attendees: [{ emailAddress: { address: b.email, name: b.name }, type: 'required' }],
+          attendees: [{ emailAddress: { address: b.email, name: b.name }, type: 'required' }, ...notifyList().filter((e) => e !== b.email.toLowerCase()).map((address) => ({ emailAddress: { address }, type: 'optional' }))],
+          hideAttendees: true,
           location: b.location === 'other' ? { displayName: b.locationLabel } : undefined,
           isOnlineMeeting: b.location === 'teams',
           onlineMeetingProvider: b.location === 'teams' ? 'teamsForBusiness' : undefined,

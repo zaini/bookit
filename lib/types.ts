@@ -69,6 +69,12 @@ export type Config = {
    * 'demo' makes up busy times and keeps bookings in memory: for trying bookit without any keys.
    */
   calendar: 'demo' | 'google' | 'microsoft'
+  /**
+   * Extra addresses that get every invite, as optional guests, to be told about each booking (a personal inbox, a
+   * colleague). Guests can't see them: the guest list is hidden. Addresses in the NOTIFY_EMAILS environment variable
+   * (comma-separated) are added too, which keeps them out of a public repo.
+   */
+  notify?: string[]
   look: Look
   /** Weekly hours, in owner.timeZone. Leave a day out to close it. */
   hours: Partial<Record<Weekday, Span[]>>

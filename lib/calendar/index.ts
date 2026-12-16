@@ -23,6 +23,9 @@ export type Booking = {
 
 export type NewBooking = Omit<Booking, 'id' | 'joinUrl' | 'calendarUrl'> & { location: 'meet' | 'teams' | 'other'; locationLabel?: string; description: string }
 
+/** Everyone told about each booking besides the guest: config.notify plus NOTIFY_EMAILS, without duplicates. */
+export const notifyList = () => [...new Set([...(config.notify ?? []), ...(process.env.NOTIFY_EMAILS ?? '').split(',')].map((e) => e.trim().toLowerCase()).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))]
+
 /** What bookit needs from a calendar. Add a provider by implementing these three and listing it below. */
 export interface Calendar {
   /** Times the owner is busy between `from` and `to`. */
