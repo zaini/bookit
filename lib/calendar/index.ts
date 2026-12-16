@@ -1,0 +1,40 @@
+import config from '../../bookit.config.ts'
+import type { Interval } from '../time.ts'
+import { demo } from './demo.ts'
+import { google } from './google.ts'
+import { microsoft } from './microsoft.ts'
+
+/** A booking as bookit sees it. It is stored on the calendar event itself, so there is no database. */
+export type Booking = {
+  id: string
+  /** The link's slug. */
+  link: string
+  title: string
+  start: string
+  end: string
+  name: string
+  email: string
+  note?: string
+  /** The Meet or Teams address, when the calendar made one. */
+  joinUrl?: string
+}
+
+export type NewBooking = Omit<Booking, 'id' | 'joinUrl'> & { location: 'meet' | 'teams' | 'other'; locationLabel?: string; description: string }
+
+/** What bookit needs from a calendar. Add a provider by implementing these three and listing it below. */
+export interface Calendar {
+  /** Times the owner is busy between `from` and `to`. */
+  busy(from: Date, to: Date): Promise<Interval[]>
+  /** Puts the meeting on the owner's calendar and invites the guest. */
+  book(b: NewBooking): Promise<Booking>
+  /** Meetings bookit made between `from` and `to`, for the admin page. */
+  bookings(from: Date, to: Date): Promise<Booking[]>
+}
+
+const providers = { demo, google, microsoft } satisfies Record<typeof config.calendar, () => Calendar>
+export const calendar = (): Calendar => providers[config.calendar]()
+
+/** Text for the event description: what the guest sees in their invite. */
+export function eventDescription(b: NewBooking) {
+  return [b.description, b.note ? `\n${b.name} wrote: ${b.note}` : '', '\nBooked with bookit.'].join('\n').trim()
+}

@@ -1,6 +1,7 @@
 .DS_Store
 node_modules
 .env*
+!.env.example
 # Screens of other products, kept locally for design reference: not ours to publish
 docs/designs/
 .next
