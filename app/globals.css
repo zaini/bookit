@@ -216,6 +216,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .foot { text-align: center; font-size: 13px; margin-top: 14px; }
 .foot a { color: var(--faint); text-decoration: none; } .foot a:hover { color: var(--soft); }
 
+/* desktop: the card keeps one height and only the times scroll, with the day's heading pinned and a soft fade
+   at the bottom to say there's more */
+@media (min-width: 861px) {
+  .booker { height: min(560px, calc(100dvh - 80px)); }
+  .booker > section { min-height: 0; overflow: hidden; }
+  .booker > section.times { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-top: 0; padding-bottom: 0;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); }
+  .booker > section.times > h3, .booker > section.times > .month { position: sticky; top: 0; z-index: 1; background: var(--card); padding: 24px 0 8px; }
+  .booker > section.times > :last-child { margin-bottom: 40px; }
+  .booker .form { overflow-y: auto; max-height: 100%; }
+}
+
 /* phones: one column; the config picks a stacked month or a week strip */
 @media (max-width: 860px) {
   .page { padding: 0; place-items: stretch; }

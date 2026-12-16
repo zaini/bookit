@@ -1,4 +1,4 @@
-import type { Booking, Calendar } from './index.ts'
+import type { Booking, Calendar, NewBooking } from './index.ts'
 import { eventDescription, notifyList } from './index.ts'
 
 /**
@@ -50,6 +50,33 @@ async function view(from: Date, to: Date, extra = '') {
   return (await api<{ value: MEvent[] }>(`/me/calendarView?${q}${extra}`)).value
 }
 
+/**
+ * Tells the notify addresses about a booking with their own copy of the event, so the guest's invite only lists the
+ * guest and the owner. The copy shows as free and has its own category, so it neither blocks time nor shows on the
+ * admin page. A failure here never fails the booking.
+ */
+async function notifyCopy(b: NewBooking, joinUrl?: string) {
+  const to = notifyList().filter((e) => e !== b.email.toLowerCase())
+  if (!to.length) return
+  try {
+    await api('/me/events', {
+      method: 'POST',
+      body: JSON.stringify({
+        subject: `Booked: ${b.title} with ${b.name}`,
+        body: { contentType: 'text', content: [`${b.name} <${b.email}> booked ${b.title}.`, b.note ? `\nThey wrote: ${b.note}` : '', joinUrl ? `\nJoin: ${joinUrl}` : ''].join('\n').trim() },
+        start: { dateTime: b.start.replace(/Z$/, ''), timeZone: 'UTC' }, end: { dateTime: b.end.replace(/Z$/, ''), timeZone: 'UTC' },
+        location: joinUrl ? { displayName: joinUrl } : undefined,
+        attendees: to.map((address) => ({ emailAddress: { address }, type: 'required' })),
+        hideAttendees: true,
+        showAs: 'free',
+        categories: ['bookit-notify'],
+      }),
+    })
+  } catch (e) {
+    console.error('bookit: notifying extra addresses failed', e)
+  }
+}
+
 export function microsoft(): Calendar {
   return {
     async busy(from, to) {
@@ -63,8 +90,7 @@ export function microsoft(): Calendar {
           subject: `${b.title}: ${b.name}`,
           body: { contentType: 'text', content: eventDescription(b) },
           start: { dateTime: b.start.replace(/Z$/, ''), timeZone: 'UTC' }, end: { dateTime: b.end.replace(/Z$/, ''), timeZone: 'UTC' },
-          attendees: [{ emailAddress: { address: b.email, name: b.name }, type: 'required' }, ...notifyList().filter((e) => e !== b.email.toLowerCase()).map((address) => ({ emailAddress: { address }, type: 'optional' }))],
-          hideAttendees: true,
+          attendees: [{ emailAddress: { address: b.email, name: b.name }, type: 'required' }],
           location: b.location === 'other' ? { displayName: b.locationLabel } : undefined,
           isOnlineMeeting: b.location === 'teams',
           onlineMeetingProvider: b.location === 'teams' ? 'teamsForBusiness' : undefined,
@@ -72,6 +98,7 @@ export function microsoft(): Calendar {
           singleValueExtendedProperties: [{ id: PROP, value: JSON.stringify({ link: b.link, name: b.name, email: b.email, note: b.note ?? '', title: b.title }) }],
         }),
       })
+      await notifyCopy(b, e.onlineMeeting?.joinUrl)
       return { id: e.id, link: b.link, title: b.title, start: b.start, end: b.end, name: b.name, email: b.email, note: b.note, joinUrl: e.onlineMeeting?.joinUrl, calendarUrl: e.webLink }
     },
     async bookings(from, to) {

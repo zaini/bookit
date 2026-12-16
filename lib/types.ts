@@ -70,9 +70,9 @@ export type Config = {
    */
   calendar: 'demo' | 'google' | 'microsoft'
   /**
-   * Extra addresses that get every invite, as optional guests, to be told about each booking (a personal inbox, a
-   * colleague). Guests can't see them: the guest list is hidden. Addresses in the NOTIFY_EMAILS environment variable
-   * (comma-separated) are added too, which keeps them out of a public repo.
+   * Extra addresses told about each booking (a personal inbox, a colleague). They get their own copy of the event, so
+   * they never appear on the guest's invite; the copy shows as free and stays off the admin page. Addresses in the
+   * NOTIFY_EMAILS environment variable (comma-separated) are added too, which keeps them out of a public repo.
    */
   notify?: string[]
   look: Look

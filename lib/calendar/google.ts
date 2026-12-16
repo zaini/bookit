@@ -1,4 +1,4 @@
-import type { Booking, Calendar } from './index.ts'
+import type { Booking, Calendar, NewBooking } from './index.ts'
 import { eventDescription, notifyList } from './index.ts'
 
 /**
@@ -56,20 +56,48 @@ export function google(): Calendar {
           summary: `${b.title}: ${b.name}`,
           description: eventDescription(b),
           start: { dateTime: b.start }, end: { dateTime: b.end },
-          attendees: [{ email: b.email, displayName: b.name }, ...notifyList().filter((e) => e !== b.email.toLowerCase()).map((email) => ({ email, optional: true }))],
-          guestsCanSeeOtherGuests: false,
+          attendees: [{ email: b.email, displayName: b.name }],
           location: b.location === 'other' ? b.locationLabel : undefined,
           conferenceData: b.location === 'meet' ? { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } } } : undefined,
           extendedProperties: { private: { bookit: '1', bookitLink: b.link, bookitName: b.name, bookitEmail: b.email, bookitNote: b.note ?? '', bookitTitle: b.title } },
         }),
       })
-      return fromEvent(e)!
+      const booking = fromEvent(e)!
+      await notifyCopy(b, booking.joinUrl)
+      return booking
     },
     async bookings(from, to) {
       const q = new URLSearchParams({ privateExtendedProperty: 'bookit=1', timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '250' })
       const j = await api<{ items: GEvent[] }>(`/calendars/${calendarId()}/events?${q}`)
       return j.items.filter((e) => e.status !== 'cancelled').map(fromEvent).filter((x): x is Booking => !!x)
     },
+  }
+}
+
+/**
+ * Tells the notify addresses (config.notify, NOTIFY_EMAILS) about a booking with their own copy of the event, so the
+ * guest's invite only ever lists the guest and the owner. The copy is marked free (it doesn't block time) and isn't
+ * tagged as a booking, so it stays off the admin page. A failure here never fails the booking.
+ */
+async function notifyCopy(b: NewBooking, joinUrl?: string) {
+  const to = notifyList().filter((e) => e !== b.email.toLowerCase())
+  if (!to.length) return
+  try {
+    await api(`/calendars/${calendarId()}/events?sendUpdates=all`, {
+      method: 'POST',
+      body: JSON.stringify({
+        summary: `Booked: ${b.title} with ${b.name}`,
+        description: [`${b.name} <${b.email}> booked ${b.title}.`, b.note ? `\nThey wrote: ${b.note}` : '', joinUrl ? `\nJoin: ${joinUrl}` : ''].join('\n').trim(),
+        start: { dateTime: b.start }, end: { dateTime: b.end },
+        location: joinUrl,
+        attendees: to.map((email) => ({ email })),
+        guestsCanSeeOtherGuests: false,
+        transparency: 'transparent',
+        extendedProperties: { private: { bookitNotify: '1', bookitLink: b.link } },
+      }),
+    })
+  } catch (e) {
+    console.error('bookit: notifying extra addresses failed', e)
   }
 }
 

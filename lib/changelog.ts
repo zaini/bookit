@@ -82,7 +82,7 @@ export const releases: { version: string; date: string; title: string; changes: 
       'Quick load and scroll animations',
       'Rate limits, a spam trap, and guest text kept out of invites',
       'Runs on any Node host or in Docker; this changelog',
-      'Notify extra addresses about every booking (config notify or NOTIFY_EMAILS), hidden from the guest',
+      'Notify extra addresses about every booking (config notify or NOTIFY_EMAILS) with their own copy of the event, never on the guest’s invite',
       'Live at book.zedstreet.com on Railway, connected to a real Google Calendar; public on GitHub with a README, logo and screenshots',
     ],
   },
