@@ -6,7 +6,8 @@ import { allow, ipOf } from '@/lib/guard.ts'
 
 export const dynamic = 'force-dynamic'
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** Ordinary addresses only: no slashes, colons or other characters that could turn an address into a link. */
+const EMAIL = /^[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,24}$/
 const fail = (error: string, status = 400) => Response.json({ error }, { status })
 
 /** POST /api/book { link, start, name, email, note?, company? } → puts the meeting on the calendar. */

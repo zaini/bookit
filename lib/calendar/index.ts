@@ -24,14 +24,15 @@ export type Booking = {
 export type NewBooking = Omit<Booking, 'id' | 'joinUrl' | 'calendarUrl'> & { location: 'meet' | 'teams' | 'other'; locationLabel?: string; description: string }
 
 /**
- * The text of the copy sent to notify addresses. It goes out from the owner's calendar, so the guest's words are kept
- * plain: links stripped, whitespace collapsed, the note cut short. The full note is on the admin page.
+ * The text of the copy sent to notify addresses. It goes out from the owner's calendar, so no free text from the
+ * guest goes in it: the name is cut down to letters, spaces, hyphens and apostrophes, and the note stays on the admin
+ * page.
  */
 export function notifyText(b: NewBooking, joinUrl?: string) {
-  const plain = (s: string, max: number) => s.replace(/(https?:\/\/|www\.)\S*/gi, '[link removed]').replace(/\s+/g, ' ').trim().slice(0, max)
+  const name = b.name.normalize('NFKC').replace(/[^\p{L}\p{M} '-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Someone'
   return [
-    `${plain(b.name, 80)} (${b.email}) booked ${b.title}.`,
-    b.note ? `\nTheir note, shortened: “${plain(b.note, 200)}”` : '',
+    `${name} (${b.email}) booked ${b.title}.`,
+    b.note ? '\nThey left a note: read it on the admin page.' : '',
     joinUrl ? `\nJoin: ${joinUrl}` : '',
     `\nAll bookings: ${config.site.url}/admin`,
   ].join('\n').trim()
