@@ -35,7 +35,7 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 const calendarId = () => encodeURIComponent(process.env.GOOGLE_CALENDAR_ID ?? 'primary')
 
 type GEvent = {
-  id: string; status: string; summary?: string; hangoutLink?: string
+  id: string; status: string; summary?: string; hangoutLink?: string; htmlLink?: string
   start: { dateTime?: string }; end: { dateTime?: string }
   extendedProperties?: { private?: Record<string, string> }
 }
@@ -75,6 +75,6 @@ export function google(): Calendar {
 function fromEvent(e: GEvent): Booking | undefined {
   const p = e.extendedProperties?.private
   if (!p || !e.start.dateTime || !e.end.dateTime) return undefined
-  return { id: e.id, link: p.bookitLink ?? '', title: p.bookitTitle ?? e.summary ?? '', start: new Date(e.start.dateTime).toISOString(), end: new Date(e.end.dateTime).toISOString(), name: p.bookitName ?? '', email: p.bookitEmail ?? '', note: p.bookitNote || undefined, joinUrl: e.hangoutLink }
+  return { id: e.id, link: p.bookitLink ?? '', title: p.bookitTitle ?? e.summary ?? '', start: new Date(e.start.dateTime).toISOString(), end: new Date(e.end.dateTime).toISOString(), name: p.bookitName ?? '', email: p.bookitEmail ?? '', note: p.bookitNote || undefined, joinUrl: e.hangoutLink, calendarUrl: e.htmlLink }
 }
 

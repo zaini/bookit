@@ -38,7 +38,7 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 type MEvent = {
-  id: string; subject?: string; showAs?: string; isCancelled?: boolean; categories?: string[]
+  id: string; subject?: string; showAs?: string; isCancelled?: boolean; categories?: string[]; webLink?: string
   start: { dateTime: string }; end: { dateTime: string }
   onlineMeeting?: { joinUrl?: string }
   singleValueExtendedProperties?: { id: string; value: string }[]
@@ -46,7 +46,7 @@ type MEvent = {
 const utc = (s: string) => new Date(s.endsWith('Z') ? s : `${s}Z`)
 
 async function view(from: Date, to: Date, extra = '') {
-  const q = new URLSearchParams({ startDateTime: from.toISOString(), endDateTime: to.toISOString(), $top: '500', $select: 'id,subject,showAs,isCancelled,categories,start,end,onlineMeeting' })
+  const q = new URLSearchParams({ startDateTime: from.toISOString(), endDateTime: to.toISOString(), $top: '500', $select: 'id,subject,showAs,isCancelled,categories,start,end,onlineMeeting,webLink' })
   return (await api<{ value: MEvent[] }>(`/me/calendarView?${q}${extra}`)).value
 }
 
@@ -71,14 +71,14 @@ export function microsoft(): Calendar {
           singleValueExtendedProperties: [{ id: PROP, value: JSON.stringify({ link: b.link, name: b.name, email: b.email, note: b.note ?? '', title: b.title }) }],
         }),
       })
-      return { id: e.id, link: b.link, title: b.title, start: b.start, end: b.end, name: b.name, email: b.email, note: b.note, joinUrl: e.onlineMeeting?.joinUrl }
+      return { id: e.id, link: b.link, title: b.title, start: b.start, end: b.end, name: b.name, email: b.email, note: b.note, joinUrl: e.onlineMeeting?.joinUrl, calendarUrl: e.webLink }
     },
     async bookings(from, to) {
       const events = await view(from, to, `&$expand=${encodeURIComponent(`singleValueExtendedProperties($filter=id eq '${PROP}')`)}`)
       return events.filter((e) => !e.isCancelled && e.categories?.includes('bookit')).map((e) => {
         let p: Record<string, string> = {}
         try { p = JSON.parse(e.singleValueExtendedProperties?.[0]?.value ?? '{}') } catch { /* an event someone tagged by hand */ }
-        return { id: e.id, link: p.link ?? '', title: p.title ?? e.subject ?? '', start: utc(e.start.dateTime).toISOString(), end: utc(e.end.dateTime).toISOString(), name: p.name ?? '', email: p.email ?? '', note: p.note || undefined, joinUrl: e.onlineMeeting?.joinUrl }
+        return { id: e.id, link: p.link ?? '', title: p.title ?? e.subject ?? '', start: utc(e.start.dateTime).toISOString(), end: utc(e.end.dateTime).toISOString(), name: p.name ?? '', email: p.email ?? '', note: p.note || undefined, joinUrl: e.onlineMeeting?.joinUrl, calendarUrl: e.webLink }
       })
     },
   }

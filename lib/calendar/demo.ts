@@ -18,6 +18,8 @@ function seed(): Booking[] {
   return [
     { id: 'demo-1', link: config.links[0]?.slug ?? 'intro', title: config.links[0]?.title ?? 'Intro call', ...at(-3, '11:00', 30), name: 'Khalid Haddad', email: 'khalid@example.com', note: 'Referred by a friend.' },
     { id: 'demo-2', link: config.links[0]?.slug ?? 'intro', title: config.links[0]?.title ?? 'Intro call', ...at(-1, '15:00', 30), name: 'Sara Ibrahim', email: 'sara@example.com' },
+    { id: 'demo-3', link: config.links[1]?.slug ?? 'intro', title: config.links[1]?.title ?? 'Intro call', ...at(1, '14:00', config.links[1]?.minutes ?? 30), name: 'Elena Rossi', email: 'elena@example.com', note: 'Interested in the investor portal.', joinUrl: 'https://meet.google.com/demo-demo-demo' },
+    { id: 'demo-4', link: config.links[0]?.slug ?? 'intro', title: config.links[0]?.title ?? 'Intro call', ...at(2, '11:00', 30), name: 'Omar Khoury', email: 'omar@example.com', joinUrl: 'https://meet.google.com/demo-demo-demo' },
   ]
 }
 

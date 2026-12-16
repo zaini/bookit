@@ -17,9 +17,11 @@ export type Booking = {
   note?: string
   /** The Meet or Teams address, when the calendar made one. */
   joinUrl?: string
+  /** The event in the owner's own calendar (Google or Outlook on the web). */
+  calendarUrl?: string
 }
 
-export type NewBooking = Omit<Booking, 'id' | 'joinUrl'> & { location: 'meet' | 'teams' | 'other'; locationLabel?: string; description: string }
+export type NewBooking = Omit<Booking, 'id' | 'joinUrl' | 'calendarUrl'> & { location: 'meet' | 'teams' | 'other'; locationLabel?: string; description: string }
 
 /** What bookit needs from a calendar. Add a provider by implementing these three and listing it below. */
 export interface Calendar {
@@ -33,6 +35,9 @@ export interface Calendar {
 
 const providers = { demo, google, microsoft } satisfies Record<typeof config.calendar, () => Calendar>
 export const calendar = (): Calendar => providers[config.calendar]()
+
+/** The owner's calendar on the web, for the admin page's "Open calendar" button. */
+export const calendarHome = { demo: undefined, google: { label: 'Google Calendar', url: 'https://calendar.google.com/calendar/r/week' }, microsoft: { label: 'Outlook', url: 'https://outlook.live.com/calendar/0/view/week' } }[config.calendar]
 
 /**
  * Text for the event description, which the guest also sees in their invite. Only the owner's own words go here:
