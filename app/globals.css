@@ -103,6 +103,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes word { 0%, 45% { opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+/* Motion: quick and small. Things rise 10px and fade in as they scroll into view (scroll-driven, no JavaScript;
+   browsers without it just show them). The booking page's panels rise in on load, and times fade in per day. */
+@keyframes reveal { from { opacity: 0; transform: translateY(10px); } }
+@supports (animation-timeline: view()) {
+  .admin > .card, .admin-summary > .card, .brow, .links .row {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+.booker > section, .links, .state > * { animation: reveal 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.booker > section:nth-child(2) { animation-delay: 0.05s; }
+.booker > section:nth-child(3) { animation-delay: 0.1s; }
+.state > :nth-child(2) { animation-delay: 0.04s; } .state > :nth-child(3) { animation-delay: 0.08s; } .state > :nth-child(n+4) { animation-delay: 0.12s; }
+.times .group { animation: reveal 0.25s ease-out both; }
+.times .group:nth-of-type(2) { animation-delay: 0.04s; } .times .group:nth-of-type(3) { animation-delay: 0.08s; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
@@ -125,14 +141,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.sm { padding: 7px 14px; font-size: 14px; }
 .label { font-size: 12px; color: var(--soft); letter-spacing: 0.01em; }
 .notice { padding: 14px 20px; }
-.admin-summary { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 14px; }
-.next, .stat { padding: 20px 22px; }
+.admin-summary { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
+.next { padding: 20px 22px; }
 .next-when { font-size: 30px; font-weight: 500; letter-spacing: -0.03em; margin-top: 6px; line-height: 1.1; }
 .next-who { margin-top: 6px; font-weight: 500; }
 .next-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-.stat { display: grid; align-content: space-between; gap: 2px; }
-.stat-n { font-size: 34px; font-weight: 500; letter-spacing: -0.03em; margin-top: 6px; line-height: 1.1; }
-.stat .soft { font-size: 13px; }
+.stats { display: grid; align-content: stretch; padding: 6px 22px; }
+.stat { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; color: var(--soft); font-size: 14px; }
+.stat + .stat { border-top: 1px solid var(--line); }
+.stat b { font-size: 26px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); line-height: 1; }
 
 .week-card { padding: 18px 20px 14px; }
 .week-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -186,12 +203,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .booker .times .split { grid-column: span 2; }
   .admin { padding: 16px; }
   .admin .card { border: 1px solid var(--line); border-radius: 14px; }
-  .admin-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .admin-summary .next { grid-column: 1 / -1; }
+  .admin-summary { grid-template-columns: 1fr; }
   .admin .week-card { overflow-x: auto; }
   .admin-top .btn.sm { padding: 6px 11px; font-size: 13px; }
-  .next, .stat { padding: 16px; }
-  .stat-n { font-size: 26px; }
+  .next { padding: 16px; }
+  .stats { padding: 2px 16px; }
   .next-when { font-size: 26px; }
   .wk { min-width: 640px; }
   .brow { grid-template-columns: 44px minmax(0, 1fr); }

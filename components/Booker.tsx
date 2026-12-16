@@ -206,7 +206,7 @@ export function Booker({ link, owner, look, mark }: Props) {
         </section>
         <section className="times">
           <h3>{day ? longDate(day) : slots ? '' : 'Loading times…'}</h3>
-          {groups(times)}
+          <div key={day ?? 'none'}>{groups(times)}</div>
           {continueButton}
         </section>
       </>}

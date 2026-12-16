@@ -101,9 +101,11 @@ export default async function Admin({ searchParams }: Props) {
               </div>
             </> : <div className="soft" style={{ marginTop: 10 }}>Nothing booked yet. Share <Link href="/">your booking page</Link>.</div>}
           </div>
-          <div className="card stat"><div className="label">This week</div><div className="stat-n num">{thisWeekCount}</div><div className="soft">still to come</div></div>
-          <div className="card stat"><div className="label">Upcoming</div><div className="stat-n num">{upcoming.length}</div><div className="soft">in total</div></div>
-          <div className="card stat"><div className="label">Past 90 days</div><div className="stat-n num">{past.length}</div><div className="soft">meetings</div></div>
+          <div className="card stats">
+            <div className="stat"><span>Still to come this week</span><b className="num">{thisWeekCount}</b></div>
+            <div className="stat"><span>Upcoming in total</span><b className="num">{upcoming.length}</b></div>
+            <div className="stat"><span>Meetings in the past 90 days</span><b className="num">{past.length}</b></div>
+          </div>
         </section>
 
         <section className="card week-card">
