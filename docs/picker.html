@@ -74,7 +74,17 @@ section > .wrap > header p { color: var(--soft); max-width: 70ch; }
 .time.sel { border-color: var(--a); color: var(--a); font-weight: 500; }
 .mock.dark .time.sel { color: #e6eee9; background: color-mix(in srgb, var(--a) 40%, transparent); }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.split .go { background: var(--a); color: #fff; border-radius: 8px; display: grid; place-items: center; font-weight: 500; }
+.split .go { background: var(--a); color: #fff; border-radius: 8px; display: grid; place-items: center; font-weight: 500; cursor: pointer; }
+/* the confirm animations: the chosen time slides aside and Confirm grows in from behind it */
+.split .time { position: relative; z-index: 1; }
+.anim-slide.split .time { animation: shrink .42s cubic-bezier(.2,.8,.2,1); }
+.anim-slide.split .go { animation: grow .42s cubic-bezier(.2,.8,.2,1); }
+.anim-fade.split .go { animation: fade .3s ease-out; }
+.anim-slide.rise, .anim-fade.rise { animation: rise .4s cubic-bezier(.2,.8,.2,1); }
+@keyframes shrink { from { width: calc(200% + 6px); } }
+@keyframes grow { from { transform: translateX(-60%) scale(.92); opacity: 0; } 55% { opacity: 1; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
 .btn { background: var(--a); color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 500; }
 .btn.ghost { background: transparent; color: inherit; border: 1px solid #dfe5df; }
 .colgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -165,12 +175,14 @@ pre.out { white-space: pre-wrap; background: var(--app); border: 1px solid var(-
       <div class="stage" id="stage"><div class="mock" id="mock"></div></div>
     </div>
     <aside class="side-controls">
+      <div style="border-bottom:1px solid var(--line);padding-bottom:10px"><h3>Defaults for book.zedstreet.com</h3><p class="label" style="margin-top:4px">Each of these is also a setting in the config, so every site can pick its own (see Decisions).</p></div>
       <div class="ctl"><div class="label">Accent colour</div><div class="swatches" id="swatches"></div><div class="label" id="accentName"></div></div>
       <div class="ctl"><div class="label">Mark</div><div class="seg" id="marks"></div><div style="display:flex;gap:14px;align-items:center;margin-top:4px"><canvas id="markBig" width="48" height="48" style="width:96px;height:96px;image-rendering:pixelated;background:var(--app);border:1px solid var(--line);border-radius:14px"></canvas><span class="label">Dithered like the zedstreet horizon. The one effect on the page.</span></div></div>
       <div class="ctl"><div class="label">Device</div><div class="seg" id="devices"></div></div>
       <div class="ctl"><div class="label">Desktop layout</div><div class="seg" id="layouts"></div></div>
       <div class="ctl"><div class="label">Phone layout</div><div class="seg" id="phones"></div></div>
       <div class="ctl"><div class="label">Confirming a time</div><div class="seg" id="confirms"></div></div>
+      <div class="ctl"><div class="label">Confirm animation</div><div class="seg" id="anims"></div></div>
       <div class="ctl"><div class="label">Background</div><div class="seg" id="themes"></div></div>
     </aside>
   </div>
@@ -222,6 +234,7 @@ const PREVIEW = {
   layouts: [['panels', 'Three panels'], ['cols', 'Next few days']],
   phones: [['week', 'Week strip + grouped'], ['month', 'Stacked month']],
   confirms: [['inline', 'Confirm beside time'], ['button', 'Pick, then button']],
+  anims: [['slide', 'Slide and grow'], ['fade', 'Fade in'], ['none', 'None']],
   themes: [['light', 'Light'], ['dark', 'Dark']],
 }
 const SCREENS = [['book', 'Booking page'], ['links', 'Links list'], ['done', 'Confirmed'], ['admin', 'Admin']]
@@ -240,6 +253,16 @@ const REFS = [
 ]
 
 const QUESTIONS = [
+  { id: 'configurable', multi: true, h: 'Look settings in the config', p: 'Which parts of the page each owner can set in bookit.config.ts. The preview shows the defaults for zedstreet.', o: [
+    ['layout', 'Desktop layout', 'Three panels or next few days.', true],
+    ['phone', 'Phone layout', 'Week strip or stacked month.', true],
+    ['confirm', 'How a time is confirmed', 'Beside the time, or a button after.', true],
+    ['anim', 'Confirm animation', 'Slide and grow, fade, or none.', true],
+    ['accent', 'Accent colour', 'Any colour; tints are worked out from it.', true],
+    ['mark', 'Mark', 'One of the dithered marks, or your own image.', true],
+    ['theme', 'Light, dark or follow the visitor', '', true],
+    ['photo', 'Your photo and name', 'Shown beside the meeting details.', false],
+    ['css', 'Your own CSS file', 'For anyone who wants to go further than the settings.', false] ] },
   { id: 'providers', multi: true, h: 'Calendars', p: 'Which calendars bookit reads free time from and writes bookings into.', o: [
     ['google', 'Google Calendar + Meet', 'For book.zedstreet.com. Free/busy and events through the Google Calendar API.', true],
     ['microsoft', 'Outlook + Teams', 'For book.zaini.io. Microsoft Graph, works with a personal Outlook account.', true],
@@ -320,14 +343,18 @@ const FEATURES = [
 
 /* ---------- state ---------- */
 const DEFAULTS = () => ({
-  accent: 'pine', mark: 'clock', device: 'desktop', layout: 'panels', phone: 'week', confirm: 'inline', theme: 'light', screen: 'book',
+  accent: 'pine', mark: 'clock', anim: 'slide', device: 'desktop', layout: 'panels', phone: 'week', confirm: 'inline', theme: 'light', screen: 'book',
   refs: { 'Three-panel desktop layout': true, 'Filled squares for open days': true, 'Confirm right beside the chosen time': true, 'Week strip on phones': true, 'Times grouped by part of day': true, 'Plain list of booking links': true, 'Chosen time shown in words before confirming': true },
   q: Object.fromEntries(QUESTIONS.map(q => [q.id, q.multi ? q.o.filter(o => o[3]).map(o => o[0]) : (q.o.find(o => o[3]) || q.o[0])[0]])),
   f: Object.fromEntries(FEATURES.flatMap(g => g.items).map(i => [i[0], i[3]])),
   notes: '', sel: { day: 18, time: '11:30' },
 })
 let S
-try { S = Object.assign(DEFAULTS(), JSON.parse(localStorage.getItem('bookit-picks') || '{}')) } catch { S = DEFAULTS() }
+try {
+  // merge saved picks over the defaults, one level deep, so questions added later still get a default
+  const d = DEFAULTS(), saved = JSON.parse(localStorage.getItem('bookit-picks') || '{}')
+  S = { ...d, ...saved, q: { ...d.q, ...saved.q }, f: { ...d.f, ...saved.f }, refs: { ...d.refs, ...saved.refs }, sel: { ...d.sel, ...saved.sel } }
+} catch { S = DEFAULTS() }
 const save = () => { localStorage.setItem('bookit-picks', JSON.stringify(S)); renderOut() }
 
 /* ---------- helpers ---------- */
@@ -384,7 +411,7 @@ function seg(el, opts, key, after) {
 function renderControls() {
   const sw = $('#swatches'); sw.innerHTML = ''
   for (const a of ACCENTS) { const b = document.createElement('button'); b.className = 'sw'; b.style.background = a.c; b.title = a.name; b.setAttribute('aria-pressed', S.accent === a.id); b.onclick = () => { S.accent = a.id; applyAccent(); save(); renderControls(); renderMock() }; sw.appendChild(b) }
-  seg($('#marks'), MARKS, 'mark'); seg($('#devices'), PREVIEW.devices, 'device'); seg($('#layouts'), PREVIEW.layouts, 'layout'); seg($('#phones'), PREVIEW.phones, 'phone'); seg($('#confirms'), PREVIEW.confirms, 'confirm'); seg($('#themes'), PREVIEW.themes, 'theme'); seg($('#screens'), SCREENS, 'screen')
+  seg($('#marks'), MARKS, 'mark'); seg($('#devices'), PREVIEW.devices, 'device'); seg($('#layouts'), PREVIEW.layouts, 'layout'); seg($('#phones'), PREVIEW.phones, 'phone'); seg($('#confirms'), PREVIEW.confirms, 'confirm'); seg($('#anims'), PREVIEW.anims, 'anim'); seg($('#themes'), PREVIEW.themes, 'theme'); seg($('#screens'), SCREENS, 'screen')
   drawMark($('#markBig'), S.mark, accent().c); drawMark($('#logo'), S.mark, accent().c)
 }
 
@@ -408,6 +435,7 @@ const details = () => `<div class="who"><span class="m"></span>Zaini · zedstree
 const chosenWords = () => S.sel.time ? `<div style="margin-top:16px;padding-top:12px;border-top:1px solid #dfe5df;font-size:12px"><div class="muted">You picked</div><div style="font-weight:500;margin-top:2px">${wd(S.sel.day)} ${S.sel.day} December, ${S.sel.time}–${addMin(S.sel.time, 30)}</div></div>` : ''
 const wd = (d) => new Date(2026, 11, d).toLocaleDateString('en-GB', { weekday: 'long' })
 const addMin = (t, m) => { let [h, mm] = t.split(':').map(Number); mm += m; h += Math.floor(mm / 60); mm %= 60; return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}` }
+let lastPick = null
 function renderMock() {
   const m = $('#mock'); const dark = S.theme === 'dark'
   m.className = 'mock' + (dark ? ' dark' : ''); $('#stage').classList.toggle('dark', dark)
@@ -421,7 +449,7 @@ function renderMock() {
     let body
     if (S.phone === 'week') body = `<div style="margin-top:16px;font-weight:500;display:flex;justify-content:space-between">December <span class="muted">‹ ›</span></div><div class="week">${[[15, 'M'], [16, 'T'], [17, 'W'], [18, 'T'], [19, 'F'], [20, 'S'], [21, 'S']].map(([d, w]) => { const open = OPEN.includes(d); return `<div class="wd ${open ? 'open' : ''} ${S.sel.day === d ? 'sel' : ''}" ${open ? `data-d="${d}"` : ''}>${w}<b>${d}</b></div>` }).join('')}</div><div class="grp">MORNING</div><div class="tgrid">${TIMES.slice(0, 3).map(t => cell(t)).join('')}</div><div class="grp">AFTERNOON</div><div class="tgrid">${TIMES.slice(3).map(t => cell(t)).join('')}</div>`
     else body = `<div class="month" style="margin-top:16px"><h4>December 2026 <span class="muted">‹ ›</span></h4>${monthGrid()}</div><div style="font-weight:500;margin-top:14px">${wd(S.sel.day).slice(0, 3)} ${S.sel.day}</div><div class="times">${timeButtons()}</div>`
-    const foot = S.confirm === 'inline' && S.sel.time ? `<button class="btn" style="width:100%;margin-top:16px" data-go>Confirm ${S.sel.time}</button>` : btnRow
+    const foot = S.confirm === 'inline' && S.sel.time ? `<button class="btn rise" style="width:100%;margin-top:16px" data-go>Confirm ${S.sel.time}</button>` : btnRow
     html = `<div class="phone"><div class="screen">${top}${body}${foot}</div></div>`
   } else if (S.screen === 'links') {
     const rows = [['Intro call', '30 minutes · Google Meet', 'A first conversation about what you need.'], ['Product demo', '45 minutes · Google Meet', 'See the app on your own data.'], ['Quick question', '15 minutes · Phone', '']]
@@ -433,9 +461,12 @@ function renderMock() {
     html = `<div class="card admin"><div style="padding:18px 16px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><span class="m"></span><b style="font-weight:500">Bookings</b></div><span class="muted" style="font-size:12px">Signed in · Log out</span></div><table><thead><tr><th>Guest</th><th>Link</th><th>When (Dubai)</th><th>Note</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td style="font-variant-numeric:tabular-nums">${r[2]}</td><td class="muted">${r[3]}</td><td>${r[4] === 'upcoming' ? '<span class="pill">Upcoming</span>' : '<span class="muted" style="font-size:11px">Past</span>'}</td></tr>`).join('')}</tbody></table></div>`
   }
   m.innerHTML = html
+  const pick = `${S.sel.day}-${S.sel.time}`
+  if (S.sel.time && pick !== lastPick && S.anim !== 'none') m.querySelectorAll('.split, .rise').forEach(el => el.classList.add('anim-' + S.anim))
+  lastPick = pick
   m.querySelectorAll('.m').forEach(el => el.replaceWith(markCanvas(18)))
   m.querySelectorAll('[data-d]').forEach(el => el.onclick = () => { S.sel.day = +el.dataset.d; S.sel.time = null; save(); renderMock() })
-  m.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { if (el.dataset.dd) S.sel.day = +el.dataset.dd; S.sel.time = el.dataset.t; save(); renderMock() })
+  m.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { if (el.dataset.dd) S.sel.day = +el.dataset.dd; if (S.sel.time === el.dataset.t) lastPick = null; S.sel.time = el.dataset.t; save(); renderMock() })
   m.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { if (!S.sel.time) return; S.screen = 'done'; save(); renderControls(); renderMock() })
 }
 function cell(t) { const sel = S.sel.time === t; return `<div class="time ${sel ? 'sel' : ''}" data-t="${t}">${t}</div>` }
@@ -462,7 +493,7 @@ const label = (arr, id) => (arr.find(x => x[0] === id) || [, id])[1]
 function summary() {
   const L = []
   L.push('# bookit: my picks', '')
-  L.push('## Look', `- Accent: ${accent().name} (${accent().c})`, `- Mark: dithered ${label(MARKS, S.mark).toLowerCase()}`, `- Desktop layout: ${label(PREVIEW.layouts, S.layout)}`, `- Phone layout: ${label(PREVIEW.phones, S.phone)}`, `- Confirming: ${label(PREVIEW.confirms, S.confirm)}`, `- Background: ${label(PREVIEW.themes, S.theme)}`, '')
+  L.push('## Look (defaults for book.zedstreet.com)', `- Accent: ${accent().name} (${accent().c})`, `- Mark: dithered ${label(MARKS, S.mark).toLowerCase()}`, `- Desktop layout: ${label(PREVIEW.layouts, S.layout)}`, `- Phone layout: ${label(PREVIEW.phones, S.phone)}`, `- Confirming: ${label(PREVIEW.confirms, S.confirm)}`, `- Confirm animation: ${label(PREVIEW.anims, S.anim)}`, `- Background: ${label(PREVIEW.themes, S.theme)}`, '')
   const refs = Object.entries(S.refs).filter(([, v]) => v).map(([k]) => k)
   L.push('## Borrow from references', ...(refs.length ? refs.map(r => `- ${r}`) : ['- (none)']), '')
   L.push('## Decisions')
