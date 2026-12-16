@@ -79,6 +79,7 @@ export default async function Admin({ searchParams }: Props) {
         <header className="admin-top">
           <div className="who"><span dangerouslySetInnerHTML={{ __html: mark(22) }} /><b style={{ fontWeight: 500, color: 'var(--ink)', fontSize: 17 }}>Bookings</b><span>· {config.owner.name}</span></div>
           <div style={{ display: 'flex', gap: 8 }}>
+            <Link className="btn ghost sm" href="/changelog">What’s new</Link>
             {calendarHome && <a className="btn ghost sm" href={calendarHome.url} target="_blank" rel="noreferrer">Open {calendarHome.label} ↗</a>}
             <form method="post" action="/admin/logout"><button className="btn ghost sm">Sign out</button></form>
           </div>

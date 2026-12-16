@@ -5,7 +5,7 @@ import { mark, where } from '@/lib/site.ts'
 /** The links page: every booking link in the config, as a plain list. */
 export default function Home() {
   return (
-    <main className="page">
+    <main className="page" style={{ alignContent: 'center' }}>
       <div className="card links">
         <header>
           <div className="who"><span dangerouslySetInnerHTML={{ __html: mark(20) }} />{config.owner.name}{config.owner.tagline ? ` · ${config.owner.tagline}` : ''}</div>
@@ -22,6 +22,7 @@ export default function Home() {
           </Link>
         ))}
       </div>
+      <p className="foot"><Link href="/changelog">What’s in bookit</Link></p>
     </main>
   )
 }

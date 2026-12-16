@@ -191,6 +191,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bact { display: flex; gap: 8px; }
 .admin .empty { padding: 10px 22px 20px; color: var(--soft); font-size: 14px; }
 
+/* changelog */
+.changelog { width: 100%; max-width: 860px; display: grid; gap: 16px; }
+.cl-head { display: grid; gap: 10px; padding: 8px 2px 6px; }
+.cl-card { padding: 22px 26px 8px; }
+.cl-card h2 { font-size: 13px; font-weight: 500; color: var(--soft); margin-bottom: 14px; }
+.cl-card h3 { font-size: 16px; font-weight: 500; }
+.cl-card ul { margin: 8px 0 18px; padding-left: 18px; display: grid; gap: 5px; color: var(--soft); font-size: 14px; }
+.cl-card li::marker { color: var(--accent); }
+.cl-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.cl-release { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cl-release:first-of-type { border-top: 0; padding-top: 0; }
+.cl-meta { display: grid; align-content: start; gap: 2px; font-size: 14px; }
+.cl-meta b { font-weight: 500; font-size: 16px; }
+.cl-card { animation: reveal 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.cl-card + .cl-card { animation-delay: 0.06s; }
+.foot { text-align: center; font-size: 13px; margin-top: 14px; }
+.foot a { color: var(--faint); text-decoration: none; } .foot a:hover { color: var(--soft); }
+
 /* phones: one column; the config picks a stacked month or a week strip */
 @media (max-width: 860px) {
   .page { padding: 0; place-items: stretch; }
@@ -201,7 +219,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .booker[data-phone='week'] .week { display: block; }
   .booker .times .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .booker .times .split { grid-column: span 2; }
-  .admin { padding: 16px; }
+  .admin, .changelog { padding: 16px; }
+  .cl-groups { grid-template-columns: 1fr; }
+  .cl-release { grid-template-columns: 1fr; gap: 6px; }
   .admin .card { border: 1px solid var(--line); border-radius: 14px; }
   .admin-summary { grid-template-columns: 1fr; }
   .admin .week-card { overflow-x: auto; }

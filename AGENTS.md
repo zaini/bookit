@@ -29,3 +29,6 @@ setting is documented in `lib/types.ts`. Keep secrets out of the config: they go
 
 After a change, run `npm test` and `npm run typecheck`, then open the page with `npm run dev`.
 Slot times are computed in `lib/slots.ts` with the time-zone helpers in `lib/time.ts`; change them only with a test.
+
+When you ship a change, add it to the top release in `lib/changelog.ts` (or start a new one) and keep its feature list
+true: it is shown at /changelog.
