@@ -49,8 +49,17 @@ Both are written but haven't been run against a real account yet; a step-by-step
 
 ## Deploy
 
-Made for Vercel: import the repo, set the environment variables (`ADMIN_PASSWORD` and the calendar keys), and add your
-domain, like `book.example.com`. One repo can run several pages: deploy a copy per page, each with its own config.
+bookit is a plain Next.js app: anywhere that runs Node works. Set the environment variables (`ADMIN_PASSWORD` and the
+calendar keys) and point your domain, like `book.example.com`, at it.
+
+- **Railway, Render and similar:** connect the repo. They build with `npm run build` and run `npm start`, which listens
+  on `PORT`.
+- **Anywhere with containers:** use the [`Dockerfile`](Dockerfile).
+- **Vercel and other serverless hosts** work too. Rate limits are counted in memory, so on serverless each instance
+  counts on its own; a single long-running server (like Railway) counts them all together.
+
+If your host puts the visitor's IP in its own header, set `IP_HEADER` to it (see `.env.example`) so rate limits see
+real addresses. One repo can run several pages: deploy a copy per page, each with its own config.
 
 ## How it works
 

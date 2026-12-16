@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import config from '@/bookit.config.ts'
 import { Booker } from '@/components/Booker.tsx'
-import { findLink, horizon, mark, where } from '@/lib/site.ts'
+import { findLink, mark, where } from '@/lib/site.ts'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -27,7 +27,6 @@ export default async function BookingPage({ params }: Params) {
         owner={{ name: config.owner.name, tagline: config.owner.tagline }}
         look={config.look}
         mark={mark(20)}
-        horizon={horizon()}
       />
     </main>
   )

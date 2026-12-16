@@ -21,12 +21,15 @@ export function record(key: string, windowMs: number) { const now = Date.now(); 
 export function under(key: string, max: number, windowMs: number) { const now = Date.now(); return (hits.get(key) ?? []).filter((t) => now - t < windowMs).length < max }
 
 /**
- * The visitor's IP. On Vercel (process.env.VERCEL is set) the platform's own x-real-ip header is used: Vercel sets it,
- * so visitors can't spoof it. Elsewhere the last X-Forwarded-For hop is used, the one added by the nearest proxy.
- * Behind more than one proxy, change this to count the right number of hops from the end.
+ * The visitor's IP, for rate limits. Hosts put it in different headers, so it's a setting:
+ *   IP_HEADER=x-real-ip   (or whichever header your host sets itself and visitors can't send: Vercel uses x-real-ip,
+ *                          Cloudflare cf-connecting-ip, Fly fly-client-ip)
+ * Without it, the last X-Forwarded-For hop is used: the one added by the proxy in front of the app (Railway, Render,
+ * most load balancers). Behind more than one proxy, set IP_HEADER instead.
  */
 export function ipOf(req: Request) {
   const h = req.headers
-  if (process.env.VERCEL) return h.get('x-real-ip') || h.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const named = process.env.IP_HEADER
+  if (named) return h.get(named)?.split(',')[0]?.trim() || 'unknown'
   return h.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local'
 }

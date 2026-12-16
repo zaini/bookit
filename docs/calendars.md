@@ -47,5 +47,5 @@ without one, that's the first thing to check in `lib/calendar/microsoft.ts`.
 
 ## In production
 
-Add the same variables in your host (Vercel: Project → Settings → Environment Variables), plus `ADMIN_PASSWORD`. The
+Add the same variables in your host's environment settings (on Railway: the service's Variables tab), plus `ADMIN_PASSWORD`. The
 client secret and refresh token are as sensitive as a password: never commit them.

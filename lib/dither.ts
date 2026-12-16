@@ -64,7 +64,7 @@ export function markSvg(kind: Look['mark'], color: string, size = 24) {
 }
 
 /**
- * A low dithered horizon rising to the right, the zedstreet motif: used quietly on the confirmation and empty states.
+ * A dithered horizon rising to the right, the zedstreet motif: used on the link preview images.
  * `cols`×`rows` cells of `cell` px, fading from `color` at the ridge to nothing below.
  */
 export function horizonSvg(color: string, cols = 160, rows = 16, cell = 4) {

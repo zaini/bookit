@@ -5,7 +5,7 @@ import type { Look } from '@/lib/types.ts'
 import type { Slot } from '@/lib/slots.ts'
 
 export type BookerLink = { slug: string; title: string; description?: string; minutes: number; where: string; question?: string }
-type Props = { link: BookerLink; owner: { name: string; tagline?: string }; look: Look; mark: string; horizon: string }
+type Props = { link: BookerLink; owner: { name: string; tagline?: string }; look: Look; mark: string }
 type Booked = { start: string; end: string; joinUrl?: string }
 
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
@@ -20,7 +20,7 @@ const addDays = (date: string, n: number) => { const d = new Date(`${date}T12:00
 const monthOf = (date: string) => date.slice(0, 7)
 const addMonths = (month: string, n: number) => { const [y, m] = month.split('-').map(Number); const d = new Date(Date.UTC(y!, m! - 1 + n, 1)); return d.toISOString().slice(0, 7) }
 
-export function Booker({ link, owner, look, mark, horizon }: Props) {
+export function Booker({ link, owner, look, mark }: Props) {
   const [tz, setTz] = useState('UTC')
   const [slots, setSlots] = useState<Slot[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -97,7 +97,7 @@ export function Booker({ link, owner, look, mark, horizon }: Props) {
     </section>
   )
 
-  // Nothing open, or the calendar couldn't be read: a quiet dithered state instead of an empty grid.
+  // Nothing open, or the calendar couldn't be read: the mark and a line of text instead of an empty grid.
   if (failed || (slots && !slots.length)) {
     return (
       <div className="card" style={{ width: '100%', maxWidth: 480 }}>
@@ -105,7 +105,6 @@ export function Booker({ link, owner, look, mark, horizon }: Props) {
           <div className="icon" dangerouslySetInnerHTML={{ __html: mark.replace(/width="\d+" height="\d+"/, 'width="44" height="44"') }} />
           <h1 className="title" style={{ marginTop: 6 }}>{failed ? 'The calendar isn’t answering' : 'No times open right now'}</h1>
           <p className="soft">{failed ? 'Please try again in a minute.' : `${owner.name} has no free times for a ${link.title.toLowerCase()} in the next few weeks.`}</p>
-          <div className="art" dangerouslySetInnerHTML={{ __html: horizon }} />
         </div>
       </div>
     )
@@ -126,7 +125,6 @@ export function Booker({ link, owner, look, mark, horizon }: Props) {
             <a className="btn ghost" href={googleLink(link.title, owner.name, booked)} target="_blank" rel="noreferrer">Google</a>
             <a className="btn ghost" href={outlookLink(link.title, owner.name, booked)} target="_blank" rel="noreferrer">Outlook</a>
           </div>
-          <div className="art" dangerouslySetInnerHTML={{ __html: horizon }} />
         </div>
       </div>
     )
