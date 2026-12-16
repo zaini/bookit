@@ -16,7 +16,7 @@ export function allow(key: string, max: number, windowMs: number) {
 }
 
 /** Counts a hit for `key` without checking a limit (e.g. a failed sign-in). */
-export function record(key: string) { hits.set(key, [...(hits.get(key) ?? []), Date.now()]) }
+export function record(key: string, windowMs: number) { const now = Date.now(); hits.set(key, [...(hits.get(key) ?? []).filter((t) => now - t < windowMs), now]) }
 /** Whether `key` has had fewer than `max` hits in the last `windowMs`, without counting this check. */
 export function under(key: string, max: number, windowMs: number) { const now = Date.now(); return (hits.get(key) ?? []).filter((t) => now - t < windowMs).length < max }
 
