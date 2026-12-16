@@ -15,7 +15,7 @@ const config: Config = {
     title: 'Book a time with zedstreet',
     url: 'https://book.zedstreet.com',
   },
-  calendar: 'demo',
+  calendar: 'google',
   look: {
     accent: '#165c3f',
     mark: 'calendar',

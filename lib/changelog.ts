@@ -82,7 +82,7 @@ export const releases: { version: string; date: string; title: string; changes: 
       'Quick load and scroll animations',
       'Rate limits, a spam trap, and guest text kept out of invites',
       'Runs on any Node host or in Docker; this changelog',
-      'Live at book.zedstreet.com on Railway; public on GitHub with a README, logo and screenshots',
+      'Live at book.zedstreet.com on Railway, connected to a real Google Calendar; public on GitHub with a README, logo and screenshots',
     ],
   },
 ]
