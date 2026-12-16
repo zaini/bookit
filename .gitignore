@@ -3,3 +3,7 @@ node_modules
 .env*
 # Screens of other products, kept locally for design reference: not ours to publish
 docs/designs/
+.next
+next-env.d.ts
+*.tsbuildinfo
+.vercel
