@@ -15,4 +15,11 @@ export function allow(key: string, max: number, windowMs: number) {
   return true
 }
 
-export const ipOf = (req: Request) => req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local'
+/**
+ * The visitor's IP, as the hosting platform reports it. Vercel sets x-real-ip and x-vercel-forwarded-for itself, so a
+ * visitor can't spoof them; elsewhere the last X-Forwarded-For hop (added by the nearest proxy) is used, never the first.
+ */
+export function ipOf(req: Request) {
+  const h = req.headers
+  return h.get('x-real-ip') || h.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || h.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local'
+}

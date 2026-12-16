@@ -18,7 +18,8 @@ export async function POST(req: Request) {
 
   const link = findLink(s('link', 80))
   if (!link) return fail('No such link', 404)
-  const name = s('name', 120), email = s('email', 200), note = s('note', 1000), start = s('start', 40)
+  // Invites go out from the owner's address, so the guest's name is kept plain: no links, no line breaks.
+  const name = s('name', 120).replace(/[\r\n\t]+/g, ' ').replace(/(https?:\/\/|www\.)\S*/gi, '').replace(/[<>]/g, '').trim(), email = s('email', 200), note = s('note', 1000), start = s('start', 40)
   // The hidden "company" field: people never see it, bots fill it in. Pretend it worked and book nothing.
   if (s('company', 200)) return Response.json({ booking: { start, end: start } })
   if (!name) return fail('Please add your name.')
@@ -31,6 +32,8 @@ export async function POST(req: Request) {
     // Check again right before booking: the time may have gone since the page loaded.
     const busy = await cal.busy(now, new Date(now.getTime() + (rulesFor(config, link).maxDaysAhead + 2) * 86_400_000))
     if (!isBookable(config, link, busy, start, now)) return fail('That time was just taken. Please pick another.', 409)
+    // A cap on real bookings for the whole site, whatever the IP: guests never come close to it, a flood of fake ones does.
+    if (!allow('book:all', 20, 60 * 60_000)) return fail('Bookings are paused for a little while. Please try again later.', 429)
     const begin = new Date(start)
     const end = new Date(begin.getTime() + link.minutes * 60_000)
     const location = link.location === 'meet' || link.location === 'teams' ? link.location : 'other'

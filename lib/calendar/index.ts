@@ -34,7 +34,11 @@ export interface Calendar {
 const providers = { demo, google, microsoft } satisfies Record<typeof config.calendar, () => Calendar>
 export const calendar = (): Calendar => providers[config.calendar]()
 
-/** Text for the event description: what the guest sees in their invite. */
+/**
+ * Text for the event description, which the guest also sees in their invite. Only the owner's own words go here:
+ * the guest's note stays on the owner's side (stored on the event, shown on the admin page), so nobody can use a
+ * booking to send their own text to someone else's inbox from the owner's address.
+ */
 export function eventDescription(b: NewBooking) {
-  return [b.description, b.note ? `\n${b.name} wrote: ${b.note}` : '', '\nBooked with bookit.'].join('\n').trim()
+  return [b.description, '', 'Booked with bookit.'].join('\n').trim()
 }
