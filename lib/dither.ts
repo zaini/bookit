@@ -72,10 +72,3 @@ export function horizonSvg(color: string, cols = 160, rows = 16, cell = 4) {
   const field = (x: number, y: number) => { const top = ridge(x); if (y < top - 0.5) return 0; return y < top + 0.7 ? 1 : 0.7 - 0.6 * ((y - top) / (rows - top + 1)) }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols * cell} ${rows * cell}" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">${pixels(field, cols, rows, color, cell)}</svg>`
 }
-
-/** Tints worked out from the accent: the open-day fill and a faint hover. */
-export function tint(hex: string, amount: number) {
-  const n = parseInt(hex.replace('#', ''), 16)
-  const mix = (c: number) => Math.round(c + (255 - c) * amount)
-  return `rgb(${mix(n >> 16)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`
-}

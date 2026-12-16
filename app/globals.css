@@ -2,6 +2,7 @@
 :root {
   --ground: #f2f4f1; --card: #fcfdfb; --side: #e9ede8; --ink: #121a15; --soft: #5f6a63; --faint: #a4aea7; --line: #dfe5df;
   --on-accent: #fff; --shadow: rgba(18, 26, 21, 0.28);
+  --tint: color-mix(in srgb, var(--accent) 16%, #fff); --tint-soft: color-mix(in srgb, var(--accent) 7%, #fff);
   color-scheme: light;
 }
 /* Dark: chosen in the config, or followed from the visitor's setting with theme: 'system'. */

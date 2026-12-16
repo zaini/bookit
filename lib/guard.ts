@@ -15,11 +15,18 @@ export function allow(key: string, max: number, windowMs: number) {
   return true
 }
 
+/** Counts a hit for `key` without checking a limit (e.g. a failed sign-in). */
+export function record(key: string) { hits.set(key, [...(hits.get(key) ?? []), Date.now()]) }
+/** Whether `key` has had fewer than `max` hits in the last `windowMs`, without counting this check. */
+export function under(key: string, max: number, windowMs: number) { const now = Date.now(); return (hits.get(key) ?? []).filter((t) => now - t < windowMs).length < max }
+
 /**
- * The visitor's IP, as the hosting platform reports it. Vercel sets x-real-ip and x-vercel-forwarded-for itself, so a
- * visitor can't spoof them; elsewhere the last X-Forwarded-For hop (added by the nearest proxy) is used, never the first.
+ * The visitor's IP. On Vercel (process.env.VERCEL is set) the platform's own x-real-ip header is used: Vercel sets it,
+ * so visitors can't spoof it. Elsewhere the last X-Forwarded-For hop is used, the one added by the nearest proxy.
+ * Behind more than one proxy, change this to count the right number of hops from the end.
  */
 export function ipOf(req: Request) {
   const h = req.headers
-  return h.get('x-real-ip') || h.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || h.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local'
+  if (process.env.VERCEL) return h.get('x-real-ip') || h.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  return h.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local'
 }
