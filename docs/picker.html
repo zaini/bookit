@@ -75,16 +75,19 @@ section > .wrap > header p { color: var(--soft); max-width: 70ch; }
 .mock.dark .time.sel { color: #e6eee9; background: color-mix(in srgb, var(--a) 40%, transparent); }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .split .go { background: var(--a); color: #fff; border-radius: 8px; display: grid; place-items: center; font-weight: 500; cursor: pointer; }
-/* the confirm animations: the chosen time slides aside and Confirm grows in from behind it */
-.split .time { position: relative; z-index: 1; }
-.anim-slide.split .time { animation: shrink .42s cubic-bezier(.2,.8,.2,1); }
-.anim-slide.split .go { animation: grow .42s cubic-bezier(.2,.8,.2,1); }
+/* the confirm animation: one button divides in two. The column for Confirm opens from nothing while the time's column
+   narrows, and the word fades in once there is room for it. */
+.split .time { background: #fcfdfb; }
+.mock.dark .split .time { background: #0d1a14; }
+.split .go { overflow: hidden; white-space: nowrap; min-width: 0; }
+.anim-slide.split { animation: divide .38s cubic-bezier(.3,.7,.2,1); }
+.anim-slide.split .go span { animation: word .38s ease-out; }
 .anim-fade.split .go { animation: fade .3s ease-out; }
-.anim-slide.rise, .anim-fade.rise { animation: rise .4s cubic-bezier(.2,.8,.2,1); }
-@keyframes shrink { from { width: calc(200% + 6px); } }
-@keyframes grow { from { transform: translateX(-60%) scale(.92); opacity: 0; } 55% { opacity: 1; } }
+.anim-slide.rise, .anim-fade.rise { animation: rise .38s cubic-bezier(.3,.7,.2,1); }
+@keyframes divide { from { grid-template-columns: 1fr 0fr; gap: 0; } }
+@keyframes word { 0%, 45% { opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
-@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
 .btn { background: var(--a); color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 500; }
 .btn.ghost { background: transparent; color: inherit; border: 1px solid #dfe5df; }
 .colgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -421,7 +424,7 @@ const TIMES = ['10:00', '10:30', '11:30', '13:00', '14:30', '15:00', '16:30']
 function timeButtons() {
   return TIMES.map(t => {
     const sel = S.sel.time === t
-    if (sel && S.confirm === 'inline') return `<div class="split"><div class="time sel" data-t="${t}">${t}</div><div class="go" data-go>Confirm</div></div>`
+    if (sel && S.confirm === 'inline') return `<div class="split"><div class="time sel" data-t="${t}">${t}</div><div class="go" data-go><span>Confirm</span></div></div>`
     return `<div class="time ${sel ? 'sel' : ''}" data-t="${t}">${t}</div>`
   }).join('')
 }
@@ -443,7 +446,7 @@ function renderMock() {
   const btnRow = S.confirm === 'button' ? `<button class="btn" style="width:100%;margin-top:10px" data-go ${S.sel.time ? '' : 'disabled style="opacity:.4;width:100%;margin-top:10px"'}>Continue</button>` : ''
   if (S.screen === 'book' && S.device === 'desktop') {
     if (S.layout === 'panels') html = `<div class="card desk"><div class="pane">${details()}${chosenWords()}</div><div class="pane month"><h4>December 2026 <span class="muted">‹ ›</span></h4>${monthGrid()}</div><div class="pane"><div style="font-weight:500">${wd(S.sel.day).slice(0, 3)} ${S.sel.day}</div><div class="times">${timeButtons()}</div>${btnRow}</div></div>`
-    else html = `<div class="card desk cols"><div class="pane">${details()}${chosenWords()}</div><div class="pane"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="font-weight:500">Next available</b><span class="muted">‹ ›</span></div><div class="colgrid">${[17, 18, 21].map(d => `<div><div class="dh">${['Thu', 'Fri', 'Mon'][[17, 18, 21].indexOf(d)]}<b>${d}</b></div><div class="times">${TIMES.slice(0, 5).map(t => { const sel = S.sel.day === d && S.sel.time === t; return sel && S.confirm === 'inline' ? `<div class="split"><div class="time sel">${t}</div><div class="go" data-go>✓</div></div>` : `<div class="time ${sel ? 'sel' : ''}" data-t="${t}" data-dd="${d}">${t}</div>` }).join('')}</div></div>`).join('')}</div>${btnRow}</div></div>`
+    else html = `<div class="card desk cols"><div class="pane">${details()}${chosenWords()}</div><div class="pane"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="font-weight:500">Next available</b><span class="muted">‹ ›</span></div><div class="colgrid">${[17, 18, 21].map(d => `<div><div class="dh">${['Thu', 'Fri', 'Mon'][[17, 18, 21].indexOf(d)]}<b>${d}</b></div><div class="times">${TIMES.slice(0, 5).map(t => { const sel = S.sel.day === d && S.sel.time === t; return sel && S.confirm === 'inline' ? `<div class="split"><div class="time sel">${t}</div><div class="go" data-go><span>✓</span></div></div>` : `<div class="time ${sel ? 'sel' : ''}" data-t="${t}" data-dd="${d}">${t}</div>` }).join('')}</div></div>`).join('')}</div>${btnRow}</div></div>`
   } else if (S.screen === 'book') {
     const top = `<div class="who"><span class="m"></span>Zaini · zedstreet</div><div class="ttl" style="font-size:22px">Intro call</div><div class="meta" style="grid-template-columns:auto auto auto;justify-content:start;gap:12px"><span>◷ 30 min</span><span>▶ Meet</span><span>◎ Dubai</span></div>`
     let body
