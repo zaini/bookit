@@ -15,3 +15,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## bookit
+
+You are probably here to change someone's booking page. Almost every change is an edit to `bookit.config.ts`; every
+setting is documented in `lib/types.ts`. Keep secrets out of the config: they go in environment variables (`.env.example`).
+
+- Hours, days off, buffers, notice, how far ahead: `hours`, `overrides`, `rules` (per-link overrides in `links[].rules`).
+- New booking link: add an entry to `links` with a unique `slug`.
+- Look: `look` (accent, mark, layout, phone, confirm, animation, theme). Deeper restyling: `app/globals.css`.
+- Calendar: `calendar: 'demo' | 'google' | 'microsoft'`; providers live in `lib/calendar/`. To add one, implement the
+  `Calendar` interface in `lib/calendar/index.ts` and list it there.
+
+After a change, run `npm test` and `npm run typecheck`, then open the page with `npm run dev`.
+Slot times are computed in `lib/slots.ts` with the time-zone helpers in `lib/time.ts`; change them only with a test.
